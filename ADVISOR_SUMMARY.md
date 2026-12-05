@@ -1,6 +1,6 @@
 # Household-level preference estimation from PSID — summary for review
 
-*Updated 2026-11-23 (§73's results). This replaces the summary of 2026-09-28, whose headline (β 0.85, ρ 4.5, "no detectable β heterogeneity") has since been superseded or withdrawn; see "How we got here". Section numbers (§) refer to `RESULTS.md`, the full record. The plan for the end of the project is `CONCLUSION_DIRECTION.md`.*
+*Updated 2026-12-05 (§74's results). This replaces the summary of 2026-09-28, whose headline (β 0.85, ρ 4.5, "no detectable β heterogeneity") has since been superseded or withdrawn; see "How we got here". Section numbers (§) refer to `RESULTS.md`, the full record. The plan for the end of the project is `CONCLUSION_DIRECTION.md`.*
 
 ---
 
@@ -16,14 +16,14 @@
 
    | | β | δ | ρ |
    |---|---|---|---|
-   | ours | 0.428 (0.027) | 0.9926 (0.0009) | 1.75 (0.093) |
+   | ours (se counting the spread between training runs) | 0.428 (0.035) | 0.9926 (0.0012) | 1.75 (0.144) |
    | Laibson et al. | 0.531 (0.114) | 0.9891 (0.0051) | 1.94 (0.435) |
 
    - Ours lies within their reported errors.
-   - Our standard errors are 1.9–2.2 times smaller than their sampling-only ones, from 409 couples against their 5,710 SCF households.
+   - Counting the spread between training runs, our standard errors are 1.4–1.7 times smaller than their sampling-only ones, from 409 couples against their 5,710 SCF households (1.9–2.2 from households alone, §74).
 4. **More waves.** On simulated households, precision keeps growing with the number of waves (2.2–2.4 times the information at 20 biennial waves, §71). The model is calibrated on annual panels too: seven annual waves tell one household about as much as PSID's seven biennial ones, and in the same years annual data carry about twice the information on β. Longer panels would estimate much more precisely.
 
-**The main caveat** is the noise model. How much measurement error PSID's data carry moves the population β by 0.24–0.30, about ten of our standard errors. Every population claim is therefore made under our reference noise model, with the alternatives reported beside it.
+**The main caveat** is the noise model. How much measurement error PSID's data carry moves the population β by 0.24–0.30, 7–9 of our standard errors. Every population claim is therefore made under our reference noise model, with the alternatives reported beside it.
 
 ---
 
@@ -61,6 +61,7 @@
 | Nov 15–17 | Waves experiment with the current model (§71) | The current training beats the old at every length; precision grows with waves at both spacings; per household, the number of waves matters more than their spacing |
 | Nov 18–20 | A lower learning-rate floor on four models (§72) | A floor of 1e-7 instead of 1e-5 adds nothing; annual against biennial in the same years is unchanged |
 | Nov 21–22 | A longer patience at that floor (§73) | A stop after 60 passes instead of 20 adds nothing: 16 of 20 networks keep the same weights; annual against biennial unchanged |
+| Dec 5 | The spread between training runs in the population estimate (§74) | Counted in the se, ours is still 1.4–1.7 times smaller than their sampling-only se (1.9–2.2 from households alone) |
 
 ---
 
@@ -110,16 +111,16 @@ The representative θ is the single θ whose simulated households the network re
 | | β | δ | ρ | R_γ |
 |---|---|---|---|---|
 | Laibson et al. (reported se; sampling-only se) | 0.531 (0.114; 0.050) | 0.9891 (0.0051; 0.0020) | 1.94 (0.435; 0.204) | 1.05, calibrated |
-| **PSID couples, reference noise model** | **0.428 (0.027)** | **0.9926 (0.0009)** | **1.75 (0.093)** | **1.046 (0.0015)** |
+| **PSID couples, reference noise model** (bootstrap se; counting training runs, §74) | **0.428 (0.027; 0.035)** | **0.9926 (0.0009; 0.0012)** | **1.75 (0.093; 0.144)** | **1.046 (0.0015; 0.0017)** |
 | PSID couples, the noise model of "psid noise methodology.md" (written from the literature) | 0.191 (0.036) | 0.9984 | 2.34 | 1.050 |
 | PSID couples, PSID-level noise (typical / gross) | 0.132 / 0.157 | 0.9991 / 0.9986 | 1.95 / 1.11 | 1.038 / 1.036 |
 
 - **Under the reference noise model:**
   - each estimate is within their reported error (|z| ≤ 0.87);
-  - against their sampling-only error, β is 1.8 combined se below theirs, δ 1.6 above and ρ 0.8 below;
-  - our standard errors are 1.9–2.2 times smaller than their sampling-only ones, and 4.2–5.5 times smaller than their reported ones;
+  - against their sampling-only error, β is 1.7 combined se below theirs, δ 1.5 above and ρ 0.7 below, counting the spread between training runs (1.8, 1.6 and 0.8 from households alone);
+  - counting that spread, our standard errors are 1.4–1.7 times smaller than their sampling-only ones and 3.0–4.3 times smaller than their reported ones (1.9–2.2 and 4.2–5.5 from households alone, §74);
   - the fit misses PSID couples' statistics by at most 0.15 standard errors.
-- **The noise model is the main uncertainty.** It moves β by 0.24–0.30. Five ensembles trained for the same noise and data give β 0.384–0.453 (sd 0.027, about one se), so the network's own variability is small beside the noise model's effect.
+- **The noise model is the main uncertainty.** It moves β by 0.24–0.30. The networks' own spread is now in the se (§74): three runs of the recipe give β 0.403–0.446 (sd 0.022), about as much as household sampling, and still small beside the noise model's effect.
 - **The noise model is needed.** With no noise, the network reads PSID's consumption noise as ρ near its floor (median 0.76), and no noise-free population fits couples (§66).
 - **The old headline is reversed.** β 0.85 sat inside the experimental meta-analyses' band [0.66, 0.94]. Now 20% of couples' estimates do.
 - **Figure:** `figures/146_laibson_comparison_lr_plateau.png`, their point and covariance against our representative θ under every noise model, 68/95%. A clean version for the reference network alone, β, δ and ρ: `figures/179_advisor_laibson_comparison.png`.
@@ -143,20 +144,21 @@ Eight arms of five networks: biennial 7, 10, 14 and 20 waves, annual 7, 10, 14 a
 
 ---
 
-## 4. Last run: a longer patience at the low floor (§73, done 2026-11-22)
+## 4. Last run: the spread between training runs in the population estimate (§74, done 2026-12-05)
 
-- **The user's request** (2026-11-21): "try longer patience with the low floor".
-- **Why:** §72's lower floor (1e-7) added nothing, but its stop came close: some networks went up to 17 passes without a gain before their best, against a stop after 20.
-- **Design:** §72's four models (7 biennial waves against 14 annual, 10 biennial against 20 annual), retrained with a stop after 60 passes instead of 20 and nothing else changed. They were compared with §72's networks on identical held-out windows, and with §71's default beside that.
+- **The user's decisions** (2026-12-05): "yes, require the member check from now on", then "yes, set it up and show me the plan" for this run.
+- **Why:** our bootstrap se resamples couples with the networks held fixed, so it leaves out how much the estimate moves when the networks are trained again.
+- **Design, no training:**
+  - PSID couples' representative θ under two existing near-reruns of the reference recipe (§72's and §73's 7-wave networks), beside the reference;
+  - each of their 15 networks one at a time.
+  - The rule was set before the run: the larger of the two measures of spread is added to the bootstrap se.
 - **Results:**
-  - all four calibrated for β, δ and ρ (0.891–0.913);
-  - the longer stop buys nothing. In 16 of the 20 networks a stop after 20 would have kept the very same weights, and the other four gained at most 0.0003 in validation loss. It costs 36% more training;
-  - by the 95% rule set before the run, one arm gains (+0.024) and one loses (−0.030). Neither can come from the patience, since those networks kept what a stop after 20 would have kept. Both are the spread between training runs. The four-test intervals and the member check find nothing;
-  - information, pairs ordered and the population se are within 3.2%;
-  - in about the same years annual waves still carry about twice the information on β (1.92–1.99 under the three settings), an upper bound.
-- **Consequence:** the training recipe stays as it is (floor 1e-5, patience 20), and no claim changes.
-- **New, on method:** the paired household interval holds the networks fixed, so it leaves out the spread between training runs. Between ensembles, differences under about 0.03 need the member-level check as well. From 2026-12-05 every comparison between ensembles requires it. The recipe's gain over the previous one (+0.18 to +0.40) is far beyond that.
-- **Before it, §72** (done 2026-11-20): a floor of 1e-7 instead of 1e-5 added nothing in any arm (−0.024 to −0.001, every interval spanning 0).
+  - the three runs give β 0.428, 0.403 and 0.446 (sd 0.022). The 15 networks alone spread with an sd of 0.038, or 0.017 over five;
+  - counting it, our se is β 0.035, δ 0.0012, ρ 0.144, 1.3–1.55 times the bootstrap's;
+  - **the headline stands:** our se is still 1.4–1.7 times smaller than their sampling-only se (1.9–2.2 from households alone), and 3.0–4.3 times smaller than their reported se;
+  - couples' own estimates correlate 0.95–0.98 between runs, and move by about a seventh of their posterior sd.
+- **Consequence:** §1, this summary, CONCLUSION_DIRECTION and figure 179 now quote the se with the spread between training runs. The estimate itself stays the reference's (0.428).
+- **Before it, §73** (done 2026-11-22): a stop after 60 passes instead of 20 added nothing; 16 of 20 networks kept the same weights.
 
 ---
 

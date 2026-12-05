@@ -4,7 +4,9 @@ training, no new sampling). β, δ and ρ only: R_γ is a nuisance parameter
 
 * 179: the population, PSID couples' representative θ under §1's reference
   (v2_fresh_rop) against Laibson et al.'s estimate, 68/95% (RESULTS 69.8,
-  70.5; ``outputs/lr_plateau/laibson_comparison.json``).
+  70.5; ``outputs/lr_plateau/laibson_comparison.json``), with the spread
+  between training runs added to the bootstrap se (RESULTS 74;
+  ``outputs/network_spread/network_spread.json``).
 * 180: one PSID couple's posterior under v2_fresh_rop, the couple nearest the
   couples' median (figure 148's couple and draws).
 * 181: one held-out simulated household's posterior against its true θ under
@@ -41,6 +43,7 @@ SYM = {"beta": "β", "delta": "δ", "crra": "ρ"}
 #: the prior box (RESULTS 63: β from 0.10)
 BOX = {"beta": (0.1, 1.0), "delta": (0.85, 1.0), "crra": (0.5, 5.0)}
 OURS, LAI, TRUTH = "#1f5fa8", "0.15", "#c0392b"
+TOTAL = "#0b2e59"                          # ours with the spread between training runs
 BIENNIAL, ANNUAL = "#1f5fa8", "#e07b00"
 REFERENCE = "v2_fresh_rop"
 #: the annual window's measurement-error draw (figure 183)
@@ -198,14 +201,22 @@ def laibson(args) -> None:
     se_rep, se_smp = (np.array(d["laibson_se"][k]) for k in ("reported", "sampling only"))
     boot = np.array(arm["boot"])[:, :3]
     th_o, se_o = np.array(arm["representative_theta"][:3]), np.array(arm["representative_se"][:3])
+    sp = json.loads(args.spread.read_text())
+    if not np.allclose(sp["estimate"][:3], th_o) or not np.allclose(sp["se_boot"][:3], se_o):
+        raise SystemExit(f"{args.spread} is not {REFERENCE}'s estimate in {args.laibson}")
+    se_t, sd_net = np.array(sp["se_total"][:3]), np.array(sp["sd_net"][:3])
+    # the network part's correlation from the members (RESULTS 74's figure 185)
+    corr = np.array(sp["member_corr_pooled"])[:3, :3] if sp["member_check_ok"] else np.eye(3)
+    cov_t = np.cov(boot.T) + np.outer(sd_net, sd_net) * corr
     lim = {"beta": (0.2, 0.86), "delta": (0.975, 1.0), "crra": (0.8, 3.15)}
 
     fig = plt.figure(figsize=(10.5, 9.2))
-    ax = corner_axes(fig)
+    ax = corner_axes(fig, rect=(0.08, 0.15, 0.60, 0.70))    # room for a four-line footnote
     draw_gaussian(ax, th_l, cov_rep, LAI, lim, lw=1.3, label="reported", fill="0.5")
     draw_gaussian(ax, th_l, cov_smp, LAI, lim, ls68=":", ls95=":", lw=1.3,
                   label="sampling only")
     draw_samples(ax, boot, OURS, lim, reflect=())
+    draw_gaussian(ax, th_o, cov_t, TOTAL, lim, ls68="-.", ls95=":", lw=1.3)
     mark(ax, th_l, marker="*", ms=13, color=LAI, mec="white", mew=0.6)
     mark(ax, th_o, marker="o", ms=6, color=OURS, mec="white", mew=0.6)
     finish(ax, lim, ticks={"beta": [0.3, 0.5, 0.7], "delta": [0.98, 0.99, 1.0],
@@ -214,6 +225,8 @@ def laibson(args) -> None:
         ax[r][r].set_ylim(0, None)
 
     handles = [Patch(fc=OURS, alpha=0.4, ec=OURS, label="Ours: PSID couples' representative θ"),
+               Line2D([], [], color=TOTAL, lw=1.3, ls="-.",
+                      label="Ours, adding the spread between training runs"),
                Line2D([], [], color=LAI, lw=1.3, label="Laibson et al.: reported covariance"),
                Line2D([], [], color=LAI, lw=1.3, ls=":",
                       label="Laibson et al.: sampling-only covariance"),
@@ -227,30 +240,34 @@ def laibson(args) -> None:
                 for j, (x, n) in enumerate(zip(v, nd, strict=True))]
 
     rows = [("Ours: 409 PSID couples", vals(th_o), OURS),
-            ("   standard error", vals(se_o, True), OURS),
+            ("   se, households", vals(se_o, True), OURS),
+            ("   se, + training runs", vals(se_t, True), TOTAL),
             ("Laibson et al.: 5,710 SCF hh.", vals(th_l), LAI),
             ("   reported se", vals(se_rep, True), LAI),
             ("   sampling-only se", vals(se_smp, True), LAI)]
-    cols, y0, dy = (0.795, 0.875, 0.955), 0.585, 0.034
+    cols, y0, dy = (0.795, 0.875, 0.955), 0.61, 0.034
     for x, p in zip(cols, NAMES, strict=True):
         fig.text(x, y0, SYM[p], ha="center", fontsize=11, weight="bold")
     for k, (label, vals, color) in enumerate(rows, start=1):
         fig.text(0.51, y0 - k * dy, label, fontsize=10, color=color)
         for x, v in zip(cols, vals, strict=True):
             fig.text(x, y0 - k * dy, v, ha="center", fontsize=10, color=color)
-    ratio = se_smp / se_o
+    ratio, ratio_t = se_smp / se_o, se_smp / se_t
     fig.text(0.07, 0.955, "The population estimate: PSID couples against Laibson et al.",
              fontsize=15, weight="bold")
-    fig.text(0.07, 0.925, f"Our standard errors are {ratio.min():.1f}–{ratio.max():.1f} times "
-             "smaller than their sampling-only ones, from 409 couples against 5,710 SCF "
-             "households", fontsize=11)
+    fig.text(0.07, 0.925, f"Our standard errors are {ratio_t.min():.1f}–{ratio_t.max():.1f} "
+             "times smaller than their sampling-only ones, counting the spread between training "
+             f"runs\n({ratio.min():.1f}–{ratio.max():.1f} from households alone); 409 couples "
+             "against 5,710 SCF households", fontsize=11, va="top")
     fig.text(0.07, 0.015,
              "Ours: the single θ whose simulated households the network reads as it reads PSID "
              "couples (7 biennial waves, 2011–2023); 68/95% regions from 1,000 bootstrap\n"
              "resamples of couples. Laibson et al.: method of simulated moments; normal regions "
              "from their reported covariance (solid) and its sampling-only part (dotted), the\n"
              "like-for-like comparison, since our errors hold the first stage fixed. Network: "
-             f"{REFERENCE}, under the reference noise model (RESULTS 69.8, 70.5).",
+             f"{REFERENCE}, under the reference noise model (RESULTS 69.8, 70.5).\n"
+             "Dash-dot (68%) and dotted (95%): ours with the spread between training runs added "
+             "(three runs of the recipe and their 15 networks; RESULTS 74).",
              fontsize=8.5, color="0.3", va="bottom")
     out = args.fig_dir / "179_advisor_laibson_comparison.png"
     fig.savefig(out, dpi=200)
@@ -590,6 +607,9 @@ def main() -> None:
     ap.add_argument("--waves_root", type=Path, default=Path("outputs/waves_default"))
     ap.add_argument("--n_plot", type=int, default=20000,
                     help="equally weighted draws resampled, as for figures 147 and 148")
+    ap.add_argument("--spread", type=Path,
+                    default=Path("outputs/network_spread/network_spread.json"),
+                    help="RESULTS 74's network spread (figure 179's total se)")
     ap.add_argument("--fig_dir", type=Path, default=Path("figures"))
     ap.add_argument("--w07_run", type=Path, default=Path("outputs/lr_plateau/v2_fresh_rop/w07"))
     ap.add_argument("--a20_run", type=Path, default=Path("outputs/waves_default/a20"))

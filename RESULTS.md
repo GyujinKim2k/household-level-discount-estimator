@@ -10,7 +10,7 @@ noise model and box, on w07's window, trained with a new noise draw every
 epoch and the plateau schedule. Since 2026-11-14 (user) that recipe, with
 patience 20, is the default for new runs (`optionA.py train --recipe
 plateau_fresh`, §71.0), and R_γ is treated as a nuisance parameter.
-**Last updated:** 2026-12-05 (§74 set up: PSID couples' representative θ under two near-reruns of v2_fresh_rop's recipe (§72's and §73's w07) and member by member, to add the spread between training runs to the bootstrap se and restate the comparison with Laibson et al., the user's request; the user's decision: from now on a gain between ensembles counts only when the member check agrees with the paired interval; applied to earlier calls, §69.5's v2_k8_rop no longer counts, and v2_fresh_rop ties two later runs of nearly its recipe on w07 (73.8); 2026-11-23, §73's results: a stop after 60 passes instead of 20 at floor 1e-7 buys nothing; in 16 of 20 members a stop after 20 would have kept the same weights, and the other four gained at most 0.0003 in validation loss; by the 95% rule w07 gains (+0.024) and a20 loses (−0.030), but both are the spread between training runs, which the paired household interval leaves out, so differences under about 0.03 between ensembles need the member check beside it; all four calibrated; information, pairs ordered and the population se within 3.2%; in about the same years annual waves still carry 1.92–1.99 times biennial's information on β, an upper bound; the default recipe stays (floor 1e-5, patience 20); 2026-11-21, §73 set up: a stop after 60 passes instead of 20 at floor 1e-7, on §72's four models, against §72's networks and §71's default, the user's request; §72's results: a learning-rate floor of 1e-7 instead of 1e-5 adds nothing in any of the four arms (held-out log q −0.024 to −0.001, every interval spans 0; information, pairs ordered and the population se within 2.3%), though where 1e-5 bound the networks trained on below it, gaining no more than §71's did at 1e-5; all four calibrated; in about the same years annual waves still carry 1.94–1.98 times biennial's information on β (1.95–1.99 at 1e-5), an upper bound; the default recipe keeps its floor of 1e-5; 2026-11-18, §72 launched: a learning-rate floor of 1e-7 instead of 1e-5 on four models, the two same-years pairs w07/a14 and w10/a20, against §71's networks, and annual against biennial in the same years only, the user's request; §71's results: under the default recipe every arm, biennial 7–20 and annual 7–20 waves, is calibrated for β, δ and ρ; the recipe beats §64/65's at all six lengths (+0.18 to +0.40 held-out log q, more for longer windows); one household's information grows 2.2–2.4 times from 7 to 20 biennial waves; at the same number of waves annual and biennial tell one household about as much (seven annual waves ≈ PSID's seven biennial), in about the same years annual carries about twice the information on β (an upper bound), and for the population's β and δ biennial's longer span wins; the learning-rate floor binds for the long and annual windows; 2026-11-15, §71 launched: the waves experiment rerun under the default recipe, biennial 10, 14 and 20 waves and annual 7, 10, 14 and 20, five members each, w07 being v2_fresh_rop; the user's decisions of 2026-11-14 recorded there: the default recipe for new runs is `train --recipe plateau_fresh`, and R_γ is a nuisance parameter whose SBC rank-test failure is accepted, so gates now cover β, δ and ρ; 2026-11-14 (§70: v2_fresh_rop becomes §1's reference, the user's decision; PSID couples move by about a quarter of a posterior sd, couples' representative β is 0.428 (se 0.027); under it R_γ's SBC rank test fails, as for every noisy network on w07's window, and all 889's spread in δ and ρ just exceeds the second null; v2_b010's values are kept beside the new ones; 2026-11-12, §69's results: reduce-on-plateau raises held-out log q by 0.03–0.05 for three of the four arms (not fresh draws under the methodology file's noise); the harder stop bought nothing, since a stop after 20 passes would have kept the same weights in every member; under the schedule v2's networks lose more on the file's noise; both v2-noise schedule arms put couples' representative β at 0.428, so §1's ensemble caveat now cites five ensembles; 2026-11-11, §69 launched: reduce-on-plateau and a harder early stop (patience 60 passes, cap 600) for 8 fixed copies and fresh noise under v2's and the methodology file's noise, four arms of five members against RESULTS 67/68's; 2026-11-10, §68's results: a new noise draw on the training windows every epoch does not beat 8 fixed copies under v2's noise (+0.014 log q, interval spans 0) and gains +0.027 under the methodology file's noise, where the copies gained nothing; nothing downstream moves; a third v2-noise ensemble puts couples' representative β at 0.444, beside v2_k8's 0.453, so §1's ensemble caveat now cites three ensembles; 2026-11-09, §67's results: 8 fixed noisy copies of every clean training window raise held-out log q by 0.115 under v2's noise and nothing under the noise model of "psid noise methodology.md"; that model puts couples' representative β at 0.15–0.18, with the PSID-level arms; two ensembles of the same design differ by about two bootstrap se in the representative θ, a caveat in §1; per-epoch training CSVs under training_metrics/; 2026-11-08, §66: noise-free arms' results; measured exactly, seven waves tell as much as 20 noisy ones; part of §65's annual advantage was the noise; on PSID the noise-free network reads consumption noise as ρ near the floor and no noise-free population fits; 2026-11-07, §65: annual waves, 14 and 20 one-year waves against the biennial arms; in about the same years they carry 1.9 times the information on one household's β, an upper bound; for the population at the same number of waves the longer biennial span wins for β and δ; §64.12: β below 0.3 is resolved like the rest of the box at seven waves and gains less with more waves, correcting §63.4 and §64.6; 2026-11-06, §64: the waves experiment's results, 7 to 20 waves on simulated households; earlier, 2026-11-05: §1 switched to v2 on the wider box, the β floor stays at 0.10, §63.10).
+**Last updated:** 2026-12-05 (§74's results: three runs of the reference recipe put couples' representative β at 0.428, 0.403 and 0.446 (sd 0.022), and 15 networks one at a time spread it with an sd of 0.038 (0.017 over five); counted by the rule set before the run, our se is β 0.035, δ 0.0012, ρ 0.144, 1.3–1.55 times the bootstrap's, and still 1.4–1.7 times smaller than Laibson et al.'s sampling-only se (1.9–2.2 from households alone); §1, ADVISOR_SUMMARY, CONCLUSION_DIRECTION and figure 179 restated; §74 set up: PSID couples' representative θ under two near-reruns of v2_fresh_rop's recipe (§72's and §73's w07) and member by member, to add the spread between training runs to the bootstrap se and restate the comparison with Laibson et al., the user's request; the user's decision: from now on a gain between ensembles counts only when the member check agrees with the paired interval; applied to earlier calls, §69.5's v2_k8_rop no longer counts, and v2_fresh_rop ties two later runs of nearly its recipe on w07 (73.8); 2026-11-23, §73's results: a stop after 60 passes instead of 20 at floor 1e-7 buys nothing; in 16 of 20 members a stop after 20 would have kept the same weights, and the other four gained at most 0.0003 in validation loss; by the 95% rule w07 gains (+0.024) and a20 loses (−0.030), but both are the spread between training runs, which the paired household interval leaves out, so differences under about 0.03 between ensembles need the member check beside it; all four calibrated; information, pairs ordered and the population se within 3.2%; in about the same years annual waves still carry 1.92–1.99 times biennial's information on β, an upper bound; the default recipe stays (floor 1e-5, patience 20); 2026-11-21, §73 set up: a stop after 60 passes instead of 20 at floor 1e-7, on §72's four models, against §72's networks and §71's default, the user's request; §72's results: a learning-rate floor of 1e-7 instead of 1e-5 adds nothing in any of the four arms (held-out log q −0.024 to −0.001, every interval spans 0; information, pairs ordered and the population se within 2.3%), though where 1e-5 bound the networks trained on below it, gaining no more than §71's did at 1e-5; all four calibrated; in about the same years annual waves still carry 1.94–1.98 times biennial's information on β (1.95–1.99 at 1e-5), an upper bound; the default recipe keeps its floor of 1e-5; 2026-11-18, §72 launched: a learning-rate floor of 1e-7 instead of 1e-5 on four models, the two same-years pairs w07/a14 and w10/a20, against §71's networks, and annual against biennial in the same years only, the user's request; §71's results: under the default recipe every arm, biennial 7–20 and annual 7–20 waves, is calibrated for β, δ and ρ; the recipe beats §64/65's at all six lengths (+0.18 to +0.40 held-out log q, more for longer windows); one household's information grows 2.2–2.4 times from 7 to 20 biennial waves; at the same number of waves annual and biennial tell one household about as much (seven annual waves ≈ PSID's seven biennial), in about the same years annual carries about twice the information on β (an upper bound), and for the population's β and δ biennial's longer span wins; the learning-rate floor binds for the long and annual windows; 2026-11-15, §71 launched: the waves experiment rerun under the default recipe, biennial 10, 14 and 20 waves and annual 7, 10, 14 and 20, five members each, w07 being v2_fresh_rop; the user's decisions of 2026-11-14 recorded there: the default recipe for new runs is `train --recipe plateau_fresh`, and R_γ is a nuisance parameter whose SBC rank-test failure is accepted, so gates now cover β, δ and ρ; 2026-11-14 (§70: v2_fresh_rop becomes §1's reference, the user's decision; PSID couples move by about a quarter of a posterior sd, couples' representative β is 0.428 (se 0.027); under it R_γ's SBC rank test fails, as for every noisy network on w07's window, and all 889's spread in δ and ρ just exceeds the second null; v2_b010's values are kept beside the new ones; 2026-11-12, §69's results: reduce-on-plateau raises held-out log q by 0.03–0.05 for three of the four arms (not fresh draws under the methodology file's noise); the harder stop bought nothing, since a stop after 20 passes would have kept the same weights in every member; under the schedule v2's networks lose more on the file's noise; both v2-noise schedule arms put couples' representative β at 0.428, so §1's ensemble caveat now cites five ensembles; 2026-11-11, §69 launched: reduce-on-plateau and a harder early stop (patience 60 passes, cap 600) for 8 fixed copies and fresh noise under v2's and the methodology file's noise, four arms of five members against RESULTS 67/68's; 2026-11-10, §68's results: a new noise draw on the training windows every epoch does not beat 8 fixed copies under v2's noise (+0.014 log q, interval spans 0) and gains +0.027 under the methodology file's noise, where the copies gained nothing; nothing downstream moves; a third v2-noise ensemble puts couples' representative β at 0.444, beside v2_k8's 0.453, so §1's ensemble caveat now cites three ensembles; 2026-11-09, §67's results: 8 fixed noisy copies of every clean training window raise held-out log q by 0.115 under v2's noise and nothing under the noise model of "psid noise methodology.md"; that model puts couples' representative β at 0.15–0.18, with the PSID-level arms; two ensembles of the same design differ by about two bootstrap se in the representative θ, a caveat in §1; per-epoch training CSVs under training_metrics/; 2026-11-08, §66: noise-free arms' results; measured exactly, seven waves tell as much as 20 noisy ones; part of §65's annual advantage was the noise; on PSID the noise-free network reads consumption noise as ρ near the floor and no noise-free population fits; 2026-11-07, §65: annual waves, 14 and 20 one-year waves against the biennial arms; in about the same years they carry 1.9 times the information on one household's β, an upper bound; for the population at the same number of waves the longer biennial span wins for β and δ; §64.12: β below 0.3 is resolved like the rest of the box at seven waves and gains less with more waves, correcting §63.4 and §64.6; 2026-11-06, §64: the waves experiment's results, 7 to 20 waves on simulated households; earlier, 2026-11-05: §1 switched to v2 on the wider box, the β floor stays at 0.10, §63.10).
 
 Per-household posteriors over (β, δ, ρ, R_gamma) for 889 PSID households,
 409 of them couples, observed in seven biennial waves, 2011–2023, against
@@ -88,6 +88,7 @@ The data carry the audit's fixes (§55.1):
   |---|---|---|---|---|
   | Laibson et al. (reported se; sampling-only se) | 0.5305 (0.114; 0.050) | 0.9891 (0.0051; 0.0020) | 1.94 (0.435; 0.204) | 1.05, calibrated |
   | **PSID couples, v2_fresh_rop (bootstrap se; §69.8, §70.5)** | **0.428** (0.027) | **0.9926** (0.0009) | **1.75** (0.093) | **1.046** (0.0015) |
+  | **the same, se counting the spread between training runs (§74)** | (0.035) | (0.0012) | (0.144) | (0.0017) |
   | PSID couples, v2_b010 (§63.10; §1's reference until 2026-11-14) | 0.437 (0.027) | 0.9928 (0.0009) | 1.58 (0.085) | 1.042 (0.0014) |
   | PSID couples, the methodology file's noise, v2_fresh_rop's training (file_fresh_rop, §69.8) | 0.191 (0.036; 1.1% of the bootstrap past the floor) | 0.9984 (0.0007) | 2.34 (0.34) | 1.050 (0.0036) |
   | PSID couples, typical noise, v2_b010's design (§63.10) | 0.132 (0.019; 7% of the bootstrap below the floor of 0.10) | 0.9991 (0.0003) | 1.95 (0.34) | 1.038 (0.0017) |
@@ -96,20 +97,23 @@ The data carry the audit's fixes (§55.1):
 
   - **Under v2_fresh_rop, couples' representative β is 0.102 below theirs,** δ 0.0035 above and ρ 0.18 below.
     - Each is within their reported error (|z| ≤ 0.87).
-    - Against their sampling-only error, β is 1.8 combined standard errors below, δ 1.6 above and ρ 0.8 below.
+    - Against their sampling-only error, β is 1.8 combined standard errors below, δ 1.6 above and ρ 0.8 below. Counting the spread between training runs (§74): 1.7, 1.5 and 0.7.
     - The fit misses PSID by at most 0.15 standard errors.
-    - Our standard errors are 1.9–2.2 times smaller than their sampling-only ones (§70.5, with the Jacobian at the estimate). v2_b010's were 1.9–2.4 times smaller, 1.6–1.7 combined se away (§63.10).
+    - **Counting the spread between training runs, our standard errors are 1.4–1.7 times smaller than their sampling-only ones** (β 0.035, δ 0.0012, ρ 0.144; §74), and 3.0–4.3 times smaller than their reported ones.
+      - From households alone (the bootstrap) they are 1.9–2.2 times smaller (§70.5, with the Jacobian at the estimate). v2_b010's were 1.9–2.4 times smaller, 1.6–1.7 combined se away (§63.10).
   - *Withdrawn (§63.6):* "under v2, couples' representative β and δ are theirs, to within 0.001". The old box's floor at 0.3 had held up the estimates of couples near it.
   - **ρ is lower than theirs under v2's noise** (1.75; v2_b010 1.58) and gross (1.11), theirs under typical (1.95), and theirs or higher under the methodology file's noise (1.94–2.53 across its five ensembles, 2.34 under v2_fresh_rop's training; §69.8). *Corrected 2026-11-14:* "ρ is not higher than theirs in any arm" stood here from before the methodology file's arms.
   - **R_gamma is below their calibrated 1.05 under v2's noise** (1.046) and PSID-level noise (1.036–1.038), and at it under the file's noise (1.047–1.051). *Corrected 2026-11-14:* "lower in every converged fit" predates the file's arms.
-  - **The noise assumption moves β by about 0.24–0.30:** v2_fresh_rop's 0.428 against 0.191 under the file's noise with the same training, and 0.13–0.16 under PSID-level noise with v2_b010's design. That is 9–11 of v2_fresh_rop's standard errors: the error model, not sampling, is the main uncertainty.
+  - **The noise assumption moves β by about 0.24–0.30:** v2_fresh_rop's 0.428 against 0.191 under the file's noise with the same training, and 0.13–0.16 under PSID-level noise with v2_b010's design. That is 7–9 of v2_fresh_rop's standard errors counting the spread between training runs (9–11 of the bootstrap's): the error model, not sampling or training, is the main uncertainty.
     - Typical (0.132) and gross (0.157) converge, with the Jacobian recomputed at each point (§63.10).
     - Noise-unknown stops at 0.143, because no income noise in the box matches couples.
     - Typical's 90% interval reaches the new floor of 0.10.
     - **The noise model of "psid noise methodology.md" (§67),** written from the literature independently of our calibration, gives 0.15–0.19 at seven waves across five ensembles (§67–69; 0.191 under v2_fresh_rop's training), with typical and gross.
     - On the old box, no θ fitted under these arms: β had to fall below 0.3.
     - **With no noise at all (§66),** the 7-wave network breaks on noisy data and reads PSID couples' consumption noise as ρ near the floor (median 0.76, 69% of couples below 1, against 2.5–2.7 under every noisy arm). Simulated couples given PSID-level consumption noise come out the same, and no noise-free population in the box fits couples. The noise model is needed.
-  - **The bootstrap se leaves out the network's own error (§67.8, §68.8, §69.8).**
+  - **The bootstrap se leaves out the network's own error (§67.8, §68.8, §69.8). §74 measures it and adds it.**
+    - Three runs of the reference recipe (v2_fresh_rop, §72's and §73's w07) give β 0.428, 0.403 and 0.446: an sd of 0.022 (δ 0.00075, ρ 0.11).
+    - Their 15 networks one at a time spread with an sd of 0.038 in β; over five, 0.017. The larger measure goes into the se, by the rule set before the run.
     - The reference is one of five 7-wave ensembles trained for v2's noise on the same window and draws. They give representative β 0.384 (w07), 0.453 (v2_k8), 0.444 (v2_fresh), 0.428 (v2_k8_rop) and 0.428 (v2_fresh_rop), and ρ 1.60–1.84: an sd of 0.027 in β, about one bootstrap se.
     - The four better-trained ones give 0.428–0.453, beside v2_b010's 0.437, with no trend in held-out log q. Choosing the best by held-out log q does not pick an end of that range: the second best, v2_k8_rop, also gives 0.428.
     - The noise model's 0.24–0.30 in β is still about four times the whole range.
@@ -13439,7 +13443,7 @@ Held-out log q, paired on identical windows (2,048):
 
 ---
 
-## 74. How much the headline population θ moves between training runs
+## 74. Counting the spread between training runs, our population se is still 1.4–1.7 times smaller than Laibson et al.'s sampling-only se (1.9–2.2 from households alone); three runs of the recipe give β 0.403–0.446
 
 *74.0–74.1 are the launch record, written before the run (2026-12-05).*
 
@@ -13553,3 +13557,111 @@ All pass.
     CUDA_VISIBLE_DEVICES= PYTHONPATH=.:src .venv/bin/python -m pytest tests/test_network_spread.py
     SMOKE=<dir> ./scripts/run_network_spread.sh
     nohup setsid ./scripts/run_network_spread.sh >> logs/network_spread.log 2>&1 < /dev/null &
+
+### 74.2 The run
+
+- **The chain ran to DONE with no fix and no restart,** from 2026-12-05 01:36 to 03:35 (1 h 58 min):
+  - PSID couples under the two reruns: 2 min;
+  - the population fit: 57 min (30–60 planned);
+  - PSID couples under each member: 12 min;
+  - member scorings: 47 min, 135 points at 21 s each, as planned.
+  - The logs hold no errors.
+- **The checks after the run pass:**
+  - every one of §69's 13 arms came out of the fit identical to `outputs/lr_plateau/laibson_comparison.json`;
+  - both reruns converged inside the box (misfit ≤ 0.10 PSID se), with no bootstrap draw beyond it;
+  - B's check passed in all three ensembles (74.4);
+  - `network_spread.py measures`, rerun after the chain, rewrites a byte-identical `network_spread.json`.
+
+### 74.3 Three runs of the recipe
+
+PSID couples' representative θ (bootstrap se):
+
+| | β | δ | ρ | R_γ |
+|---|---|---|---|---|
+| v2_fresh_rop (§1's reference) | 0.428 (0.027) | 0.9926 (0.0009) | 1.75 (0.093) | 1.0456 (0.0015) |
+| §72's w07 (floor 1e-7, stop after 20) | 0.403 (0.029) | 0.9934 (0.0010) | 1.87 (0.118) | 1.0465 (0.0016) |
+| §73's w07 (floor 1e-7, stop after 60) | 0.446 (0.030) | 0.9919 (0.0010) | 1.65 (0.093) | 1.0452 (0.0015) |
+| mean of the three | 0.426 | 0.9926 | 1.76 | 1.046 |
+| **sd_A** (2 df) | **0.022** | **0.00075** | **0.11** | 0.00065 |
+
+- **The three span β 0.403–0.446,** a range of 0.043, or 1.6 bootstrap se.
+  - They move along the β–ρ ridge: the lowest β has the highest ρ (figure 185).
+  - The reference sits in the middle, 0.003 from the mean of the three.
+- **The reruns' bootstrap se are about the reference's:** 0.029–0.030 against 0.027 in β.
+
+### 74.4 Fifteen networks one at a time
+
+Each member's linearised representative θ, from its ensemble's last simulated point:
+
+| members' β | s0 | s1 | s2 | s3 | s4 |
+|---|---|---|---|---|---|
+| v2_fresh_rop | 0.393 | 0.464 | 0.384 | 0.464 | 0.438 |
+| §72's w07 | 0.420 | 0.386 | 0.414 | 0.380 | 0.421 |
+| §73's w07 | 0.416 | 0.536 | 0.443 | 0.425 | 0.421 |
+
+| | β | δ | ρ | R_γ |
+|---|---|---|---|---|
+| member sd, pooled within ensembles (12 df) | 0.038 | 0.0014 | 0.15 | 0.0019 |
+| **sd_B** = member sd ÷ √5 | **0.017** | **0.00064** | **0.068** | 0.00083 |
+
+- **B's check passes in all three ensembles:**
+  - the members' mean statistic at the last point lies within 0.11 PSID se of the ensemble's (limit 0.25);
+  - their mean θ lies within 0.15 bootstrap se of the ensemble's representative θ (limit 0.5).
+- **One network alone moves the population β with an sd of 0.038,** more than the bootstrap se. One member, §73's s1, reads β 0.536.
+- **sd_A came out a little above sd_B** for β, δ and ρ (0.022 against 0.017).
+  - With 2 df, sd_A's 90% interval runs from about 0.6 to 4.4 times its value, so the two agree.
+  - Equal seeds did not make the reruns agree more closely.
+
+### 74.5 The rule's result: our se rises by 1.3–1.5 times, and still beats their sampling-only se for β, δ and ρ
+
+| | β | δ | ρ |
+|---|---|---|---|
+| bootstrap se (households) | 0.027 | 0.0009 | 0.093 |
+| sd_net (by the rule, from sd_A in all three) | 0.022 | 0.00075 | 0.11 |
+| **se_total** | **0.035** | **0.0012** | **0.144** |
+| se_total ÷ bootstrap se | 1.29 | 1.28 | 1.55 |
+| 90% interval, v2_fresh_rop's estimate ± 1.645 se_total | 0.371–0.485 | 0.9906–0.9945 | 1.51–1.99 |
+| **their sampling-only se ÷ ours:** households / total | 1.87 / **1.45** | 2.18 / **1.70** | 2.20 / **1.42** |
+| their reported se ÷ ours: households / total | 4.25 / 3.30 | 5.46 / 4.26 | 4.67 / 3.02 |
+| z against their estimate, sampling-only: households / total | −1.8 / −1.7 | 1.6 / 1.5 | −0.82 / −0.73 |
+| z, reported: households / total | −0.87 / −0.86 | 0.67 / 0.67 | −0.41 / −0.40 |
+
+- **By the rule set before the run, claim 3 holds.** se_total is below their sampling-only se for β, δ and ρ: 1.4–1.7 times smaller (1.9–2.2 from households alone), and 3.0–4.3 times smaller than their reported se.
+- **The spread between training runs is as large as household sampling:** sd_net is 0.8 of the bootstrap se for β and δ, and 1.2 for ρ. Leaving it out understated our se by a factor of 1.3 (β, δ) to 1.55 (ρ).
+- **The estimate stays v2_fresh_rop's** (0.428). The mean of the three, 0.426, is beside it.
+- **Beside it, the five recipes of §69.8** spread β by 0.027, δ by 0.0008 and ρ by 0.092. That is about sd_A for β and δ, and less for ρ.
+- **The noise model still dominates:** its 0.24–0.30 in β is 7–9 total standard errors.
+
+### 74.6 PSID couples, one by one, under the three runs
+
+| | v2_fresh_rop | §72's w07 | §73's w07 |
+|---|---|---|---|
+| median posterior mean: β, δ, ρ | 0.473, 0.9889, 2.69 | 0.466, 0.9896, 2.69 | 0.478, 0.9884, 2.56 |
+
+- **Couples' posterior means correlate 0.97 between runs for β,** 0.97–0.98 for δ and 0.95–0.96 for ρ.
+- **One couple moves by a median of 0.13–0.16 of its posterior sd between runs.** That is small beside what limits ranking couples, the posterior sd itself (§70.4).
+
+### 74.7 What it means
+
+- **The headline survives the member check.** With the spread between training runs counted, our population estimate is still more precise than Laibson et al.'s: se 1.4–1.7 times smaller than their sampling-only se, and 3.0–4.3 times smaller than their reported se. The claim's size shrinks from 1.9–2.2.
+- **The network's own spread is as large as household sampling.** An ensemble of five is needed: a single network would carry an sd of about 0.038 in β, more than the bootstrap se.
+- **Restated by the rule:**
+  - §1 (the table's new row, the ratios, the z's, the noise model's 7–9 se);
+  - ADVISOR_SUMMARY;
+  - CONCLUSION_DIRECTION's population row;
+  - figure 179, with the total-se region, a table row and the subtitle.
+- **Caveats:**
+  - neither measure covers a new draw of the training simulations; every network shares one dataset;
+  - members' θ are linearised steps (B's check bounds the error);
+  - sd_A has 2 df;
+  - the noise model moves β by far more than any of this.
+- **Not without the user:**
+  - replacing v2_fresh_rop's estimate by the mean of the three (0.426 against 0.428; it would change nothing visible);
+  - more runs to tighten sd_A, or a new draw of the training data.
+
+**Reproduce** (after the chain):
+
+    PYTHONPATH=.:src .venv/bin/python scripts/network_spread.py measures
+    PYTHONPATH=.:src .venv/bin/python scripts/network_spread.py figures
+    PYTHONPATH=.:src .venv/bin/python scripts/advisor_figures.py --only laibson
+    CUDA_VISIBLE_DEVICES= PYTHONPATH=.:src .venv/bin/python -m pytest tests/test_network_spread.py
