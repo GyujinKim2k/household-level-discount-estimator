@@ -10,7 +10,7 @@ noise model and box, on w07's window, trained with a new noise draw every
 epoch and the plateau schedule. Since 2026-11-14 (user) that recipe, with
 patience 20, is the default for new runs (`optionA.py train --recipe
 plateau_fresh`, §71.0), and R_γ is treated as a nuisance parameter.
-**Last updated:** 2026-12-05 (the user's decision: from now on a gain between ensembles counts only when the member check agrees with the paired interval; applied to earlier calls, §69.5's v2_k8_rop no longer counts, and v2_fresh_rop ties two later runs of nearly its recipe on w07 (73.8); 2026-11-23, §73's results: a stop after 60 passes instead of 20 at floor 1e-7 buys nothing; in 16 of 20 members a stop after 20 would have kept the same weights, and the other four gained at most 0.0003 in validation loss; by the 95% rule w07 gains (+0.024) and a20 loses (−0.030), but both are the spread between training runs, which the paired household interval leaves out, so differences under about 0.03 between ensembles need the member check beside it; all four calibrated; information, pairs ordered and the population se within 3.2%; in about the same years annual waves still carry 1.92–1.99 times biennial's information on β, an upper bound; the default recipe stays (floor 1e-5, patience 20); 2026-11-21, §73 set up: a stop after 60 passes instead of 20 at floor 1e-7, on §72's four models, against §72's networks and §71's default, the user's request; §72's results: a learning-rate floor of 1e-7 instead of 1e-5 adds nothing in any of the four arms (held-out log q −0.024 to −0.001, every interval spans 0; information, pairs ordered and the population se within 2.3%), though where 1e-5 bound the networks trained on below it, gaining no more than §71's did at 1e-5; all four calibrated; in about the same years annual waves still carry 1.94–1.98 times biennial's information on β (1.95–1.99 at 1e-5), an upper bound; the default recipe keeps its floor of 1e-5; 2026-11-18, §72 launched: a learning-rate floor of 1e-7 instead of 1e-5 on four models, the two same-years pairs w07/a14 and w10/a20, against §71's networks, and annual against biennial in the same years only, the user's request; §71's results: under the default recipe every arm, biennial 7–20 and annual 7–20 waves, is calibrated for β, δ and ρ; the recipe beats §64/65's at all six lengths (+0.18 to +0.40 held-out log q, more for longer windows); one household's information grows 2.2–2.4 times from 7 to 20 biennial waves; at the same number of waves annual and biennial tell one household about as much (seven annual waves ≈ PSID's seven biennial), in about the same years annual carries about twice the information on β (an upper bound), and for the population's β and δ biennial's longer span wins; the learning-rate floor binds for the long and annual windows; 2026-11-15, §71 launched: the waves experiment rerun under the default recipe, biennial 10, 14 and 20 waves and annual 7, 10, 14 and 20, five members each, w07 being v2_fresh_rop; the user's decisions of 2026-11-14 recorded there: the default recipe for new runs is `train --recipe plateau_fresh`, and R_γ is a nuisance parameter whose SBC rank-test failure is accepted, so gates now cover β, δ and ρ; 2026-11-14 (§70: v2_fresh_rop becomes §1's reference, the user's decision; PSID couples move by about a quarter of a posterior sd, couples' representative β is 0.428 (se 0.027); under it R_γ's SBC rank test fails, as for every noisy network on w07's window, and all 889's spread in δ and ρ just exceeds the second null; v2_b010's values are kept beside the new ones; 2026-11-12, §69's results: reduce-on-plateau raises held-out log q by 0.03–0.05 for three of the four arms (not fresh draws under the methodology file's noise); the harder stop bought nothing, since a stop after 20 passes would have kept the same weights in every member; under the schedule v2's networks lose more on the file's noise; both v2-noise schedule arms put couples' representative β at 0.428, so §1's ensemble caveat now cites five ensembles; 2026-11-11, §69 launched: reduce-on-plateau and a harder early stop (patience 60 passes, cap 600) for 8 fixed copies and fresh noise under v2's and the methodology file's noise, four arms of five members against RESULTS 67/68's; 2026-11-10, §68's results: a new noise draw on the training windows every epoch does not beat 8 fixed copies under v2's noise (+0.014 log q, interval spans 0) and gains +0.027 under the methodology file's noise, where the copies gained nothing; nothing downstream moves; a third v2-noise ensemble puts couples' representative β at 0.444, beside v2_k8's 0.453, so §1's ensemble caveat now cites three ensembles; 2026-11-09, §67's results: 8 fixed noisy copies of every clean training window raise held-out log q by 0.115 under v2's noise and nothing under the noise model of "psid noise methodology.md"; that model puts couples' representative β at 0.15–0.18, with the PSID-level arms; two ensembles of the same design differ by about two bootstrap se in the representative θ, a caveat in §1; per-epoch training CSVs under training_metrics/; 2026-11-08, §66: noise-free arms' results; measured exactly, seven waves tell as much as 20 noisy ones; part of §65's annual advantage was the noise; on PSID the noise-free network reads consumption noise as ρ near the floor and no noise-free population fits; 2026-11-07, §65: annual waves, 14 and 20 one-year waves against the biennial arms; in about the same years they carry 1.9 times the information on one household's β, an upper bound; for the population at the same number of waves the longer biennial span wins for β and δ; §64.12: β below 0.3 is resolved like the rest of the box at seven waves and gains less with more waves, correcting §63.4 and §64.6; 2026-11-06, §64: the waves experiment's results, 7 to 20 waves on simulated households; earlier, 2026-11-05: §1 switched to v2 on the wider box, the β floor stays at 0.10, §63.10).
+**Last updated:** 2026-12-05 (§74 set up: PSID couples' representative θ under two near-reruns of v2_fresh_rop's recipe (§72's and §73's w07) and member by member, to add the spread between training runs to the bootstrap se and restate the comparison with Laibson et al., the user's request; the user's decision: from now on a gain between ensembles counts only when the member check agrees with the paired interval; applied to earlier calls, §69.5's v2_k8_rop no longer counts, and v2_fresh_rop ties two later runs of nearly its recipe on w07 (73.8); 2026-11-23, §73's results: a stop after 60 passes instead of 20 at floor 1e-7 buys nothing; in 16 of 20 members a stop after 20 would have kept the same weights, and the other four gained at most 0.0003 in validation loss; by the 95% rule w07 gains (+0.024) and a20 loses (−0.030), but both are the spread between training runs, which the paired household interval leaves out, so differences under about 0.03 between ensembles need the member check beside it; all four calibrated; information, pairs ordered and the population se within 3.2%; in about the same years annual waves still carry 1.92–1.99 times biennial's information on β, an upper bound; the default recipe stays (floor 1e-5, patience 20); 2026-11-21, §73 set up: a stop after 60 passes instead of 20 at floor 1e-7, on §72's four models, against §72's networks and §71's default, the user's request; §72's results: a learning-rate floor of 1e-7 instead of 1e-5 adds nothing in any of the four arms (held-out log q −0.024 to −0.001, every interval spans 0; information, pairs ordered and the population se within 2.3%), though where 1e-5 bound the networks trained on below it, gaining no more than §71's did at 1e-5; all four calibrated; in about the same years annual waves still carry 1.94–1.98 times biennial's information on β (1.95–1.99 at 1e-5), an upper bound; the default recipe keeps its floor of 1e-5; 2026-11-18, §72 launched: a learning-rate floor of 1e-7 instead of 1e-5 on four models, the two same-years pairs w07/a14 and w10/a20, against §71's networks, and annual against biennial in the same years only, the user's request; §71's results: under the default recipe every arm, biennial 7–20 and annual 7–20 waves, is calibrated for β, δ and ρ; the recipe beats §64/65's at all six lengths (+0.18 to +0.40 held-out log q, more for longer windows); one household's information grows 2.2–2.4 times from 7 to 20 biennial waves; at the same number of waves annual and biennial tell one household about as much (seven annual waves ≈ PSID's seven biennial), in about the same years annual carries about twice the information on β (an upper bound), and for the population's β and δ biennial's longer span wins; the learning-rate floor binds for the long and annual windows; 2026-11-15, §71 launched: the waves experiment rerun under the default recipe, biennial 10, 14 and 20 waves and annual 7, 10, 14 and 20, five members each, w07 being v2_fresh_rop; the user's decisions of 2026-11-14 recorded there: the default recipe for new runs is `train --recipe plateau_fresh`, and R_γ is a nuisance parameter whose SBC rank-test failure is accepted, so gates now cover β, δ and ρ; 2026-11-14 (§70: v2_fresh_rop becomes §1's reference, the user's decision; PSID couples move by about a quarter of a posterior sd, couples' representative β is 0.428 (se 0.027); under it R_γ's SBC rank test fails, as for every noisy network on w07's window, and all 889's spread in δ and ρ just exceeds the second null; v2_b010's values are kept beside the new ones; 2026-11-12, §69's results: reduce-on-plateau raises held-out log q by 0.03–0.05 for three of the four arms (not fresh draws under the methodology file's noise); the harder stop bought nothing, since a stop after 20 passes would have kept the same weights in every member; under the schedule v2's networks lose more on the file's noise; both v2-noise schedule arms put couples' representative β at 0.428, so §1's ensemble caveat now cites five ensembles; 2026-11-11, §69 launched: reduce-on-plateau and a harder early stop (patience 60 passes, cap 600) for 8 fixed copies and fresh noise under v2's and the methodology file's noise, four arms of five members against RESULTS 67/68's; 2026-11-10, §68's results: a new noise draw on the training windows every epoch does not beat 8 fixed copies under v2's noise (+0.014 log q, interval spans 0) and gains +0.027 under the methodology file's noise, where the copies gained nothing; nothing downstream moves; a third v2-noise ensemble puts couples' representative β at 0.444, beside v2_k8's 0.453, so §1's ensemble caveat now cites three ensembles; 2026-11-09, §67's results: 8 fixed noisy copies of every clean training window raise held-out log q by 0.115 under v2's noise and nothing under the noise model of "psid noise methodology.md"; that model puts couples' representative β at 0.15–0.18, with the PSID-level arms; two ensembles of the same design differ by about two bootstrap se in the representative θ, a caveat in §1; per-epoch training CSVs under training_metrics/; 2026-11-08, §66: noise-free arms' results; measured exactly, seven waves tell as much as 20 noisy ones; part of §65's annual advantage was the noise; on PSID the noise-free network reads consumption noise as ρ near the floor and no noise-free population fits; 2026-11-07, §65: annual waves, 14 and 20 one-year waves against the biennial arms; in about the same years they carry 1.9 times the information on one household's β, an upper bound; for the population at the same number of waves the longer biennial span wins for β and δ; §64.12: β below 0.3 is resolved like the rest of the box at seven waves and gains less with more waves, correcting §63.4 and §64.6; 2026-11-06, §64: the waves experiment's results, 7 to 20 waves on simulated households; earlier, 2026-11-05: §1 switched to v2 on the wider box, the β floor stays at 0.10, §63.10).
 
 Per-household posteriors over (β, δ, ρ, R_gamma) for 889 PSID households,
 409 of them couples, observed in seven biennial waves, 2011–2023, against
@@ -13436,3 +13436,120 @@ Held-out log q, paired on identical windows (2,048):
     PYTHONPATH=.:src .venv/bin/python scripts/low_floor_p60.py measures
     PYTHONPATH=.:src .venv/bin/python scripts/low_floor_p60.py figures
     CUDA_VISIBLE_DEVICES= PYTHONPATH=.:src .venv/bin/python -m pytest tests/test_low_floor_p60.py tests/test_low_floor.py
+
+---
+
+## 74. How much the headline population θ moves between training runs
+
+*74.0–74.1 are the launch record, written before the run (2026-12-05).*
+
+**The user's decisions (2026-12-05):** "yes, require the member check from now on" (73.8). On my proposal to fit PSID couples' population θ under the two near-reruns of v2_fresh_rop's recipe and restate the comparison with Laibson et al.: "yes, set it up and show me the plan". The plan was approved as it stands here.
+
+**Why.** "Our se is 1.9–2.2 times smaller than their sampling-only se" (§1, 70.5) uses v2_fresh_rop's bootstrap se (β 0.027, δ 0.0009, ρ 0.093).
+- That bootstrap resamples households with the networks held fixed. This is the gap the member check closes for held-out log q (73.5).
+- Five 7-wave v2-noise ensembles give β 0.384–0.453 (sd 0.027), about one se. They are different recipes, so they do not measure the current recipe's own spread.
+
+### 74.0 Design
+
+No training. Three ensembles share the window, data, noise model, box and seeds (0–4):
+
+| arm | members | config differences from v2_fresh_rop |
+|---|---|---|
+| v2_fresh_rop (§1's reference) | `outputs/lr_plateau/v2_fresh_rop/w07` | none |
+| low_floor_w07 (§72) | `outputs/low_floor/w07` | `lr_plateau.min_lr` (1e-7), `stop_after_epochs` (20) |
+| low_floor_p60_w07 (§73) | `outputs/low_floor_p60/w07` | `lr_plateau.min_lr` (1e-7) |
+
+They kept nearly the default recipe's weights:
+- a stop after 20 keeps the same weights as one after 60 (71.4, 73.4);
+- the bests came at rates of 6.3e-5 to 1.3e-4 (§72's w07) and 7.8e-6 to 6.3e-5 (§73's). Only §73's s0 trained below 1e-5 before its best.
+
+**A. Ensemble level (the main measure).**
+- Each rerun gets exactly v2_fresh_rop's procedure: PSID couples scored (`optionA.py psid`), then `laibson_comparison.py --refresh 4` with a bootstrap of 1,000.
+- The fit lists §69's 13 arms first, in its order, then the two reruns. The bootstrap draws from one stream in list order (68.8), so every earlier arm reproduces from the cache.
+- **sd_A:** the sd of the three representative θ (2 df).
+
+**B. Member level (the member check applied to the population θ).**
+- The statistic is a mean of posterior means, so it is linear in them. Each of the 15 members:
+  - scores PSID couples alone (its target);
+  - scores the households simulated at its ensemble's last simulated point and that point's 8-point stencil. These are cached simulations, found by their θ; nothing new is simulated;
+  - takes one Newton step from there, as the ensemble's own last step does.
+- **sd_B:** the within-ensemble sd of the members' θ, pooled over the three ensembles (12 df), divided by √5.
+  - Members within an ensemble have different seeds, so sd_B is how far an ensemble of five moves from seed to seed.
+  - sd_A, with seeds equal across ensembles, may understate it.
+- **B's check:**
+  - the mean of each ensemble's member statistics at the last point is within 0.25 PSID se of the ensemble's;
+  - the mean of its members' θ is within 0.5 bootstrap se of its representative θ (β, δ, ρ).
+  - If either fails, B is reported and not used.
+
+**The rule for the docs, set now:**
+- sd_net = max(sd_A, sd_B) per parameter, with sd_B only if its check passes.
+- se_total = √(se_boot(v2_fresh_rop)² + sd_net²).
+- The comparison with Laibson et al. is restated with se_total: their sampling-only and reported se ÷ se_total, z, and the 90% interval. The bootstrap-only ratios stay beside them, labelled as households' sampling alone.
+- **Claim 3 holds** if se_total is below their sampling-only se for β, δ and ρ. Any parameter where it is not gets stated.
+- **The estimate stays v2_fresh_rop's** (the user's decision). The three ensembles' mean is reported beside it.
+- **The five recipes' sd** (β 0.027) is reported beside, not used.
+
+**Beside, not a rule:**
+- couples under the three ensembles: median posterior means and sd, the correlation of couples' posterior means, and the median absolute difference over each couple's posterior sd;
+- R_γ (a nuisance);
+- each rerun's misfit and convergence.
+
+**Caveats the results will carry:**
+- neither measure covers a new draw of the training simulations;
+- members' θ are linearised steps;
+- sd_A has 2 df;
+- the noise model moves β by 0.24–0.30, far more than any network spread.
+
+**Code.**
+- **`scripts/run_network_spread.sh` (new):** the chain.
+- **`scripts/network_spread.py` (new):** `check`, `members`, `measures`, `figures`. It reuses `laibson_comparison`'s `Arm`, `stat`, `jacobian`, `newton`, `to_u`/`from_u` and constants, `household_resolution.psid`, and `sbc_optionA2`'s `Members` and `posterior`.
+- **`tests/test_network_spread.py` (new, 7 tests):**
+  - members' θ are exact for linear statistics and average to the ensemble's;
+  - stencils are found by θ, and a missing one stops the run;
+  - the last accepted step's statistic;
+  - the rule;
+  - B's check;
+  - reruns may differ only in the floor and stop;
+  - the fit lists §69's arms first, in its order.
+- No shared code changed.
+
+### 74.1 Gates before launch
+
+All pass.
+
+1. **Tests.** The whole suite passes with the GPU hidden: 747 passed, 37 skipped, including the 7 new tests.
+2. **§69's population fit reruns from the cache to an identical JSON.**
+   - Setup: its 13 arms, `--refresh 4`, the cache linked read-only.
+   - Nothing was rescored or simulated.
+   - On the real cache, the stencil lookup also reproduces each fit's Jacobian and last-point statistic. The Newton step from there, given the ensemble's own target, reproduces its representative θ exactly (v2_fresh_rop, v2_k8_rop, w07 and file_fresh_rop).
+3. **The smoke chain** ran every stage to DONE in 21 minutes, with no fix to the chain.
+   - Setup (`SMOKE=<dir>`): the cache linked read-only, the fixed Jacobian, 500 PSID draws, two members per ensemble at 200 draws.
+   - Nothing was written under `outputs/`, `figures/` or `training_metrics/`.
+   - B's check failed there, as expected with two members of five at 200 draws; the rule then took sd_A alone.
+   - One display fix after it: figure 185's bar legend covered the bars.
+4. **The configs:** low_floor_w07 differs from v2_fresh_rop only in `lr_plateau.min_lr` and `stop_after_epochs`, and low_floor_p60_w07 only in `lr_plateau.min_lr`.
+
+**Cost.** From §69's timings (21 s to score a point with five members, 36 s to simulate one; v2_fresh_rop's fit took 14 min):
+- the population fit for the two reruns: 30–60 min;
+- PSID scorings, 2 ensembles and 15 members: 5–15 min;
+- member scorings, 135 points: under 50 min.
+- Total: about 1.5–2 h of GPU. Disk: about 0.2 GB of 3.4 GB free.
+
+**The chain** (`scripts/run_network_spread.sh`):
+0. checks;
+1. PSID couples under the two reruns;
+2. the population fit;
+3. PSID couples under each member;
+4. the members' θ;
+5. measures, then figure 185.
+
+**After it:**
+- RESULTS 74.2+ records whatever comes out.
+- Then, by the rule, the comparison with Laibson et al. is restated in §1, ADVISOR_SUMMARY, CONCLUSION_DIRECTION and figure 179.
+- If the results look odd, I report them; nothing more runs without the user.
+
+**Reproduce.**
+
+    CUDA_VISIBLE_DEVICES= PYTHONPATH=.:src .venv/bin/python -m pytest tests/test_network_spread.py
+    SMOKE=<dir> ./scripts/run_network_spread.sh
+    nohup setsid ./scripts/run_network_spread.sh >> logs/network_spread.log 2>&1 < /dev/null &
