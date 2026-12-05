@@ -155,7 +155,7 @@ Eight arms of five networks: biennial 7, 10, 14 and 20 waves, annual 7, 10, 14 a
   - information, pairs ordered and the population se are within 3.2%;
   - in about the same years annual waves still carry about twice the information on β (1.92–1.99 under the three settings), an upper bound.
 - **Consequence:** the training recipe stays as it is (floor 1e-5, patience 20), and no claim changes.
-- **New, on method:** the paired household interval holds the networks fixed, so it leaves out the spread between training runs. Between ensembles, differences under about 0.03 need the member-level check as well. The recipe's gain over the previous one (+0.18 to +0.40) is far beyond that.
+- **New, on method:** the paired household interval holds the networks fixed, so it leaves out the spread between training runs. Between ensembles, differences under about 0.03 need the member-level check as well. From 2026-12-05 every comparison between ensembles requires it. The recipe's gain over the previous one (+0.18 to +0.40) is far beyond that.
 - **Before it, §72** (done 2026-11-20): a floor of 1e-7 instead of 1e-5 added nothing in any arm (−0.024 to −0.001, every interval spanning 0).
 
 ---
