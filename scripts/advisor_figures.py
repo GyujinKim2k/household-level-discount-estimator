@@ -198,7 +198,8 @@ def laibson(args) -> None:
     arm = d["arms"][REFERENCE]
     th_l = LAIBSON                            # their table 3 (0.5305, 0.9891, 1.9355)
     cov_rep, cov_smp = (np.array(d["laibson_cov"][k]) for k in ("reported", "sampling only"))
-    se_rep, se_smp = (np.array(d["laibson_se"][k]) for k in ("reported", "sampling only"))
+    se_rep, se_sim, se_smp = (np.array(d["laibson_se"][k])
+                              for k in ("reported", "simulation", "sampling only"))
     boot = np.array(arm["boot"])[:, :3]
     th_o, se_o = np.array(arm["representative_theta"][:3]), np.array(arm["representative_se"][:3])
     sp = json.loads(args.spread.read_text())
@@ -208,6 +209,9 @@ def laibson(args) -> None:
     # the network part's correlation from the members (RESULTS 74's figure 185)
     corr = np.array(sp["member_corr_pooled"])[:3, :3] if sp["member_check_ok"] else np.eye(3)
     cov_t = np.cov(boot.T) + np.outer(sd_net, sd_net) * corr
+    # the spread between training runs as a range (the user, 2026-12-12; RESULTS 74.8)
+    runs = np.array([sp["representative_theta"][a][:3] for a in sp["arms"]])
+    reruns = np.array([sp["representative_theta"][a][:3] for a in sp["arms"] if a != REFERENCE])
     lim = {"beta": (0.2, 0.86), "delta": (0.975, 1.0), "crra": (0.8, 3.15)}
 
     fig = plt.figure(figsize=(10.5, 9.2))
@@ -219,6 +223,10 @@ def laibson(args) -> None:
     draw_gaussian(ax, th_o, cov_t, TOTAL, lim, ls68="-.", ls95=":", lw=1.3)
     mark(ax, th_l, marker="*", ms=13, color=LAI, mec="white", mew=0.6)
     mark(ax, th_o, marker="o", ms=6, color=OURS, mec="white", mew=0.6)
+    for r in range(3):
+        for c in range(r):
+            ax[r][c].plot(reruns[:, c], reruns[:, r], ls="none", marker="o", ms=5.5, mfc="white",
+                          mec=TOTAL, mew=1.1)
     finish(ax, lim, ticks={"beta": [0.3, 0.5, 0.7], "delta": [0.98, 0.99, 1.0],
                            "crra": [1, 2, 3]})
     for r in range(3):
@@ -227,6 +235,8 @@ def laibson(args) -> None:
     handles = [Patch(fc=OURS, alpha=0.4, ec=OURS, label="Ours: PSID couples' representative θ"),
                Line2D([], [], color=TOTAL, lw=1.3, ls="-.",
                       label="Ours, adding the spread between training runs"),
+               Line2D([], [], ls="none", marker="o", ms=5.5, mfc="white", mec=TOTAL, mew=1.1,
+                      label="Ours, two more training runs of the recipe"),
                Line2D([], [], color=LAI, lw=1.3, label="Laibson et al.: reported covariance"),
                Line2D([], [], color=LAI, lw=1.3, ls=":",
                       label="Laibson et al.: sampling-only covariance"),
@@ -239,35 +249,45 @@ def laibson(args) -> None:
         return [f"({half_up(x, n + (j == 2))})" if se else half_up(x, n)
                 for j, (x, n) in enumerate(zip(v, nd, strict=True))]
 
-    rows = [("Ours: 409 PSID couples", vals(th_o), OURS),
-            ("   se, households", vals(se_o, True), OURS),
-            ("   se, + training runs", vals(se_t, True), TOTAL),
-            ("Laibson et al.: 5,710 SCF hh.", vals(th_l), LAI),
-            ("   reported se", vals(se_rep, True), LAI),
-            ("   sampling-only se", vals(se_smp, True), LAI)]
-    cols, y0, dy = (0.795, 0.875, 0.955), 0.61, 0.034
+    span = [f"{half_up(lo, n - (j == 1))}–{half_up(hi, n - (j == 1))}" for j, (lo, hi, n)
+            in enumerate(zip(runs.min(0), runs.max(0), nd, strict=True))]
+    # each of our parts beside its match in theirs (RESULTS 74.8)
+    rows = [("Ours: 409 PSID couples", vals(th_o), OURS, 10),
+            ("   se, households", vals(se_o, True), OURS, 10),
+            ("   se, + training runs", vals(se_t, True), TOTAL, 10),
+            ("   three training runs", span, TOTAL, 9),
+            ("Laibson et al.: 5,710 SCF hh.", vals(th_l), LAI, 10),
+            ("   reported se", vals(se_rep, True), LAI, 10),
+            ("   sampling-only se", vals(se_smp, True), LAI, 10),
+            ("   sampling + simulation se", vals(se_sim, True), LAI, 10)]
+    cols, y0, dy = (0.795, 0.875, 0.955), 0.62, 0.029
     for x, p in zip(cols, NAMES, strict=True):
         fig.text(x, y0, SYM[p], ha="center", fontsize=11, weight="bold")
-    for k, (label, vals, color) in enumerate(rows, start=1):
+    for k, (label, vals, color, fs) in enumerate(rows, start=1):
         fig.text(0.51, y0 - k * dy, label, fontsize=10, color=color)
         for x, v in zip(cols, vals, strict=True):
-            fig.text(x, y0 - k * dy, v, ha="center", fontsize=10, color=color)
-    ratio, ratio_t = se_smp / se_o, se_smp / se_t
+            fig.text(x, y0 - k * dy, v, ha="center", fontsize=fs, color=color)
+    ratio, ratio_t = se_smp / se_o, se_sim / se_t
+    ratio_sim, cross = se_sim / se_smp - 1, se_smp / se_t    # footnote: beside the matching
     fig.text(0.07, 0.955, "The population estimate: PSID couples against Laibson et al.",
              fontsize=15, weight="bold")
-    fig.text(0.07, 0.925, f"Our standard errors are {ratio_t.min():.1f}–{ratio_t.max():.1f} "
-             "times smaller than their sampling-only ones, counting the spread between training "
-             f"runs\n({ratio.min():.1f}–{ratio.max():.1f} from households alone); 409 couples "
-             "against 5,710 SCF households", fontsize=11, va="top")
+    fig.text(0.07, 0.925, "Matched part for part, our standard errors are smaller than theirs: "
+             f"{ratio.min():.1f}–{ratio.max():.1f} times from households alone (their "
+             f"sampling-only se),\n{ratio_t.min():.1f}–{ratio_t.max():.1f} times counting our "
+             "training runs (their se with simulation error); 409 couples against 5,710 SCF "
+             "households", fontsize=11, va="top")
     fig.text(0.07, 0.015,
              "Ours: the single θ whose simulated households the network reads as it reads PSID "
              "couples (7 biennial waves, 2011–2023); 68/95% regions from 1,000 bootstrap\n"
-             "resamples of couples. Laibson et al.: method of simulated moments; normal regions "
-             "from their reported covariance (solid) and its sampling-only part (dotted), the\n"
-             "like-for-like comparison, since our errors hold the first stage fixed. Network: "
-             f"{REFERENCE}, under the reference noise model (RESULTS 69.8, 70.5).\n"
-             "Dash-dot (68%) and dotted (95%): ours with the spread between training runs added "
-             "(three runs of the recipe and their 15 networks; RESULTS 74).",
+             f"resamples of couples. Network: {REFERENCE}, reference noise model (RESULTS 69.8, "
+             "70.5). Laibson et al.: method of simulated moments; normal regions from their\n"
+             "reported covariance (solid) and its sampling-only part (dotted); with simulation "
+             f"error added (not drawn) theirs are {100 * ratio_sim.min():.0f}–"
+             f"{100 * ratio_sim.max():.0f}% wider. Our errors hold the first stage fixed,\n"
+             "so theirs are matched without it. Dash-dot (68%) and dotted (95%): ours with the "
+             "spread between training runs added; open circles: two more runs of the recipe\n"
+             "(RESULTS 74). Against their sampling-only se, ours with training runs is "
+             f"{cross.min():.1f}–{cross.max():.1f} times smaller (RESULTS 74.8).",
              fontsize=8.5, color="0.3", va="bottom")
     out = args.fig_dir / "179_advisor_laibson_comparison.png"
     fig.savefig(out, dpi=200)

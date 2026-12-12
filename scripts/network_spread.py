@@ -23,6 +23,11 @@ The rule, set before the run (RESULTS 74.0): sd_net = max(sd_A, sd_B), sd_B
 only if B's check passes; se_total = sqrt(se_boot(v2_fresh_rop)^2 + sd_net^2);
 the comparison with Laibson et al. is restated with se_total.
 
+Beside the rule (the user, 2026-12-12; RESULTS 74.8): the parts are kept
+apart and matched with theirs (households alone against their sampling-only
+se, households and training against their sampling and simulation se), and the
+spread between training runs is also shown as the three runs' range.
+
 Usage (after ``scripts/run_network_spread.sh``'s population fit)::
 
     PYTHONPATH=.:src .venv/bin/python scripts/network_spread.py check
@@ -187,6 +192,45 @@ def network_sd(sd_a, sd_b, b_ok: bool) -> np.ndarray:
 
 def total_se(se_boot, sd_net) -> np.ndarray:
     return np.hypot(np.asarray(se_boot, float), np.asarray(sd_net, float))
+
+
+#: our part -> their matching part (the user, 2026-12-12; RESULTS 74.8). Both
+#: leave out the first stage, which our errors hold fixed.
+MATCHED = (("households", "sampling only"), ("households + training", "simulation"))
+
+
+def matched(est, th_l, se_boot, se_tot, lai) -> dict:
+    """Each of our parts against their matching one: households alone against
+    their sampling-only se; households and training together against their
+    sampling and simulation se (the chance in their own computation, from
+    simulating 10,000 households, as ours comes from training the networks)."""
+    ours = {"households": np.asarray(se_boot, float)[:3],
+            "households + training": np.asarray(se_tot, float)[:3]}
+    gap = np.asarray(est, float)[:3] - np.asarray(th_l, float)[:3]
+    out = {}
+    for part, theirs in MATCHED:
+        s, m = np.asarray(lai[theirs], float)[:3], ours[part]
+        out[part] = {"theirs": theirs, "our_se": m.tolist(), "their_se": s.tolist(),
+                     "their_se_over_ours": (s / m).tolist(),
+                     "z": (gap / np.hypot(m, s)).tolist(),
+                     "ours_smaller": bool((m < s).all())}
+    return out
+
+
+def runs_range(thetas: dict, ses: dict, th_l, their_se) -> dict:
+    """The spread between training runs shown as a range: each run's estimate
+    and household se against their sampling-only se, and the range over runs."""
+    s, th_l = np.asarray(their_se, float)[:3], np.asarray(th_l, float)[:3]
+    per = {}
+    for a in thetas:
+        t, b = np.asarray(thetas[a], float)[:3], np.asarray(ses[a], float)[:3]
+        per[a] = {"theta": t.tolist(), "se_households": b.tolist(),
+                  "their_se_over_ours": (s / b).tolist(),
+                  "z": ((t - th_l) / np.hypot(b, s)).tolist()}
+    keys = ("theta", "se_households", "their_se_over_ours", "z")
+    return {"per_run": per,
+            "range": {k: [np.min([per[a][k] for a in per], 0).tolist(),
+                          np.max([per[a][k] for a in per], 0).tolist()] for k in keys}}
 
 
 def member_check(mem: dict, fit: dict, names) -> dict:
@@ -387,6 +431,11 @@ def measures(args) -> None:
                    "z_total": ((est[:3] - th_l[:3]) / np.hypot(se_tot[:3], s)).tolist()}
     res["against_laibson"] = cmp
     res["claim_3_holds"] = bool((se_tot[:3] < lai["sampling only"][:3]).all())
+    # beside the rule (the user, 2026-12-12; RESULTS 74.8): the parts matched,
+    # and the spread between training runs as a range
+    res["matched"] = matched(est, th_l, se_boot, se_tot, lai)
+    res["runs"] = runs_range(res["representative_theta"], res["representative_se"], th_l,
+                             lai["sampling only"])
     res["couples"] = couples_agreement({a: p for a, (_r, p) in ens.items()})
     out = args.root / "network_spread.json"
     out.write_text(json.dumps(res, indent=2))
@@ -425,6 +474,12 @@ def report(r: dict) -> None:
               f"z {f(c['z_boot'], 2)} -> {f(c['z_total'], 2)}")
     print(f"claim 3 (se_total below their sampling-only se for beta, delta, rho): "
           f"{r['claim_3_holds']}")
+    for part, c in r["matched"].items():
+        print(f"matched: ours ({part}) against their {c['theirs']}: their se / ours "
+              f"{f(c['their_se_over_ours'], 3)}; z {f(c['z'], 2)}; ours smaller "
+              f"{c['ours_smaller']}")
+    for k, (lo, hi) in r["runs"]["range"].items():
+        print(f"three runs, {k}: {f(lo, 4)}  to  {f(hi, 4)}")
     c = r["couples"]
     print(f"couples ({c['n']}): median posterior means {c['median_posterior_mean']}")
     for p, v in c["corr"].items():
@@ -486,7 +541,8 @@ def figures(args) -> None:
     a = ax[1, 1]
     se = r["laibson"]["se"]
     bars = [("Laibson et al., reported", se["reported"][:3], "0.3"),
-            ("Laibson et al., sampling only", se["sampling only"][:3], "0.65"),
+            ("Laibson et al., sampling + simulation", se["simulation"][:3], "0.5"),
+            ("Laibson et al., sampling only", se["sampling only"][:3], "0.7"),
             ("ours: bootstrap (households)", r["se_boot"][:3], COLOR[REFERENCE]),
             ("ours: se_total (households + networks)", r["se_total"][:3], "#7a5c00"),
             ("networks: sd_A (three ensembles)", r["sd_A"][:3], "#1f5fa8"),
@@ -502,10 +558,13 @@ def figures(args) -> None:
     a.set(ylabel="standard error ÷ Laibson et al.'s reported", ylim=(0.01, 20))
     a.legend(fontsize=7, loc="upper center", ncol=2)
     a.grid(ls=":", lw=0.5, axis="y")
-    a.set_title("their sampling-only se ÷ our se_total: "
-                + ", ".join(f"{hr.LABEL[n]} {x:.2f}" for n, x in
-                            zip(hr.NAMES[:3], r["against_laibson"]["sampling only"]
-                                ["their_se_over_total"], strict=True)), fontsize=10)
+    def ratios(part):
+        return ", ".join(f"{hr.LABEL[n]} {x:.2f}" for n, x in
+                         zip(hr.NAMES[:3], r["matched"][part]["their_se_over_ours"], strict=True))
+
+    a.set_title("matched (74.8): their sampling-only se ÷ ours from households: "
+                f"{ratios('households')}\ntheir sampling + simulation se ÷ ours with training "
+                f"runs: {ratios('households + training')}", fontsize=9)
     fig.suptitle("RESULTS 74: PSID couples' representative θ under three runs of the reference "
                  "recipe (seven biennial waves),\nwith the spread between training runs added to "
                  "the bootstrap se, against Laibson et al.", fontsize=11)

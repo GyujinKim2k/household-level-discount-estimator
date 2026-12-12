@@ -75,6 +75,27 @@ def test_the_rule_for_the_network_sd_and_the_total_se():
     assert np.allclose(ns.pooled_sd(g), np.sqrt((1 + 1 + 4 + 4) / 2))
 
 
+def test_the_parts_are_matched_with_theirs_and_the_runs_give_a_range():
+    lai = {"sampling only": [0.05, 0.002, 0.2], "simulation": [0.054, 0.0022, 0.22],
+           "reported": [0.11, 0.005, 0.43]}
+    m = ns.matched([0.43, 0.9926, 1.75, 1.05], [0.53, 0.989, 1.94],
+                   [0.027, 0.0009, 0.093, 0.0015], [0.035, 0.0012, 0.144, 0.0017], lai)
+    assert [(p, c["theirs"]) for p, c in m.items()] == list(ns.MATCHED)
+    assert np.allclose(m["households"]["their_se_over_ours"], [0.05 / 0.027, 0.002 / 0.0009,
+                                                               0.2 / 0.093])
+    assert np.allclose(m["households + training"]["their_se_over_ours"],
+                       [0.054 / 0.035, 0.0022 / 0.0012, 0.22 / 0.144])
+    assert np.isclose(m["households + training"]["z"][0], -0.1 / np.hypot(0.035, 0.054))
+    assert m["households"]["ours_smaller"] and m["households + training"]["ours_smaller"]
+    r = ns.runs_range({"a": [0.43, 0.99, 1.7, 1.04], "b": [0.40, 0.995, 1.9, 1.05]},
+                      {"a": [0.03, 0.001, 0.1, 0.002], "b": [0.02, 0.001, 0.12, 0.002]},
+                      [0.53, 0.989, 1.94], lai["sampling only"])
+    assert np.allclose(r["range"]["theta"], [[0.40, 0.99, 1.7], [0.43, 0.995, 1.9]])
+    assert np.allclose(r["range"]["their_se_over_ours"], [[0.05 / 0.03, 2.0, 0.2 / 0.12],
+                                                          [0.05 / 0.02, 2.0, 2.0]])
+    assert np.isclose(r["per_run"]["b"]["z"][0], -0.13 / np.hypot(0.02, 0.05))
+
+
 def test_the_members_check():
     fit = {"arms": {"a": {"psid_se": [0.01] * 4, "representative_theta": [0.4, 0.99, 1.7, 1.04],
                           "representative_se": [0.02, 0.001, 0.1, 0.002]}}}
