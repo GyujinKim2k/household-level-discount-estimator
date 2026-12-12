@@ -34,9 +34,9 @@ Over the same span of years, annual waves carry about twice the information on �
 ## 4. A limit: the parameters trade off
 
 Different combinations of β, δ and ρ produce almost the same saving and borrowing, so the data pin down a combination of the three better than each one. Across 300 simulated households:
-- **Holding the third fixed, every pair trades off.** At 20 annual waves the median partial correlations are β–ρ −0.95, β–δ −0.86 and δ–ρ −0.83. Present bias, long-run patience and risk aversion all raise saving, so each can stand in for another.
-- **More data narrow mostly across the trade-off.** From 7 biennial to 20 annual waves, a posterior narrows 61% in its best-identified direction but only 17% along the trade-off.
-- **Both population estimates show the β–δ trade-off:** ours −0.93, Laibson et al.'s −0.96.
+- **Holding the third fixed, every pair trades off** (median partial correlations at 20 annual waves: β–ρ −0.95, β–δ −0.86, δ–ρ −0.83). β and δ both discount the future; β and ρ push card borrowing in opposite directions (present bias up, the precautionary motive down).
+- **More data narrow mostly across the trade-off:** from 7 biennial to 20 annual waves, 61% in the best-identified direction against 17% along the trade-off.
+- **Laibson et al. call β and δ “partial substitutes”** (their §6.1), and their Table E1 shows β falling from 0.75 to 0.32 as ρ is fixed from 0.5 to 3. New here: the trade-offs measured household by household, β–ρ as the strongest (−0.95, against −0.21 in their estimate), and how little longer panels narrow them.
 
 ## 5. Main caveat
 

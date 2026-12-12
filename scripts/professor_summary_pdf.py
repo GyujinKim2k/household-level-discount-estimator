@@ -4,7 +4,7 @@ The text mirrors PROFESSOR_SUMMARY.md; edit both together. Needs reportlab,
 which is not a project dependency: run it from a separate environment, e.g.
 
     python3 -m venv /tmp/pdfenv && /tmp/pdfenv/bin/pip install reportlab
-    /tmp/pdfenv/bin/python scripts/professor_summary_pdf.py --size 9.2
+    /tmp/pdfenv/bin/python scripts/professor_summary_pdf.py --size 8.8
 
 (``--fonts``: a directory with the DejaVu Sans fonts, by default matplotlib's
 in the project environment; ``--size``: the body type size, the largest that
@@ -133,18 +133,18 @@ def build(fonts, out, size) -> None:
         Paragraph("4. A limit: the parameters trade off", h2),
         Paragraph("Different combinations of β, δ and ρ produce almost the same saving and "
                   "borrowing, so the data pin down a combination of the three better than each "
-                  "one. "
-                  "Across 300 simulated households:", body),
+                  "one. Across 300 simulated households:", body),
         bullets([
-            "<b>Holding the third fixed, every pair trades off.</b> At 20 annual waves the median "
-            "partial correlations are β–ρ −0.95, β–δ −0.86 and δ–ρ −0.83. Present bias, long-run "
-            "patience and risk aversion all raise saving, so each can stand in for another.",
-            "<b>More data narrow mostly across the trade-off.</b> From 7 biennial to 20 annual "
-            "waves, a posterior narrows 61% in its best-identified direction but only 17% along "
-            "the "
-            "trade-off.",
-            "<b>Both population estimates show the β–δ trade-off:</b> ours −0.93, Laibson et al.'s "
-            "−0.96."]),
+            "<b>Holding the third fixed, every pair trades off</b> (median partial correlations "
+            "at 20 annual waves: β–ρ −0.95, β–δ −0.86, δ–ρ −0.83). β and δ both discount the "
+            "future; β and ρ push card borrowing in opposite directions (present bias up, the "
+            "precautionary motive down).",
+            "<b>More data narrow mostly across the trade-off:</b> from 7 biennial to 20 annual "
+            "waves, 61% in the best-identified direction against 17% along the trade-off.",
+            "<b>Laibson et al. call β and δ \u201cpartial substitutes\u201d</b> (their §6.1), and "
+            "their Table E1 shows β falling from 0.75 to 0.32 as ρ is fixed from 0.5 to 3. New "
+            "here: the trade-offs measured household by household, β–ρ as the strongest (−0.95, "
+            "against −0.21 in their estimate), and how little longer panels narrow them."]),
         Paragraph("5. Main caveat", h2),
         bullets([
             "<b>The measurement-error model decides where population β lies:</b> 0.43 under ours, "
@@ -173,7 +173,7 @@ def main(argv=None) -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fonts", type=Path, default=FONTS)
     ap.add_argument("--out", type=Path, default=Path("PROFESSOR_SUMMARY.pdf"))
-    ap.add_argument("--size", type=float, default=9.2)
+    ap.add_argument("--size", type=float, default=8.8)
     args = ap.parse_args(argv)
     build(args.fonts, args.out, args.size)
     print(f"wrote {args.out}")
