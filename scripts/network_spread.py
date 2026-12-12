@@ -23,10 +23,14 @@ The rule, set before the run (RESULTS 74.0): sd_net = max(sd_A, sd_B), sd_B
 only if B's check passes; se_total = sqrt(se_boot(v2_fresh_rop)^2 + sd_net^2);
 the comparison with Laibson et al. is restated with se_total.
 
-Beside the rule (the user, 2026-12-12; RESULTS 74.8): the parts are kept
-apart and matched with theirs (households alone against their sampling-only
-se, households and training against their sampling and simulation se), and the
-spread between training runs is also shown as the three runs' range.
+Beside the rule (the user, 2026-12-12; RESULTS 74.8, corrected the same day):
+the parts are kept apart and matched with theirs. The bootstrap resamples PSID
+couples and the fit's simulated households; the simulated part matches their
+simulation se. So PSID couples alone go against their sampling-only se, the
+bootstrap against their sampling and simulation se, and the bootstrap with the
+training runs (which their method does not have) against the same: all
+against all. The spread between training runs is also shown as the three
+runs' range.
 
 Usage (after ``scripts/run_network_spread.sh``'s population fit)::
 
@@ -194,22 +198,74 @@ def total_se(se_boot, sd_net) -> np.ndarray:
     return np.hypot(np.asarray(se_boot, float), np.asarray(sd_net, float))
 
 
-#: our part -> their matching part (the user, 2026-12-12; RESULTS 74.8). Both
-#: leave out the first stage, which our errors hold fixed.
-MATCHED = (("households", "sampling only"), ("households + training", "simulation"))
+#: our parts -> their matching part (the user, 2026-12-12; RESULTS 74.8, as
+#: corrected the same day). Their simulation se is the chance from a finite
+#: simulated population (10,000), as ours from the fit's 4,096 simulated
+#: households, which the bootstrap resamples with PSID couples. Their method
+#: trains no network, so our training runs are set against their whole se
+#: (all against all). Neither side counts the first stage, which ours holds fixed.
+MATCHED = (("psid", "sampling only"), ("psid + simulation", "simulation"),
+           ("psid + simulation + training", "simulation"))
+SPLIT_SEED = 748            # the bootstrap's split (RESULTS 74.8)
+SPLIT_TOL = 0.05            # the split's rerun of both parts against the fit's se
 
 
-def matched(est, th_l, se_boot, se_tot, lai) -> dict:
-    """Each of our parts against their matching one: households alone against
-    their sampling-only se; households and training together against their
-    sampling and simulation se (the chance in their own computation, from
-    simulating 10,000 households, as ours comes from training the networks)."""
-    ours = {"households": np.asarray(se_boot, float)[:3],
-            "households + training": np.asarray(se_tot, float)[:3]}
+def boot_split(u, fd: dict, post_last: dict, psid_means, card, rng,
+               n_boot: int = lc.N_BOOT) -> dict:
+    """``laibson_comparison.boot_theta`` three ways: PSID couples and simulated
+    households both resampled (as in the fit), PSID couples alone, simulated
+    households alone (the same linearised Newton step); each one's se in theta."""
+    by_card = [np.flatnonzero(card == c) for c in (0, 1)]
+    psid_means = np.asarray(psid_means, float)
+    n_psid = len(psid_means)
+
+    def run(psid: bool, sim: bool) -> list:
+        out = np.empty((n_boot, 4))
+        for b in range(n_boot):
+            idx = np.concatenate([rng.choice(i, len(i)) for i in by_card]) if sim else None
+            ip = rng.integers(0, n_psid, n_psid) if psid else slice(None)
+            J = lc.jacobian(
+                np.array([lc.stat(p["mean"], card, lc.CARD_SHARE, idx) for p in fd["plus"]]),
+                np.array([lc.stat(p["mean"], card, lc.CARD_SHARE, idx) for p in fd["minus"]]),
+                lc.STEP)
+            out[b] = lc.newton(u, J, psid_means[ip].mean(0),
+                               lc.stat(post_last["mean"], card, lc.CARD_SHARE, idx))
+        return lc.from_u(out).std(0, ddof=1).tolist()
+
+    return {"both": run(True, True), "psid_only": run(True, False),
+            "simulated_only": run(False, True)}
+
+
+def reference_stencil(arm_res: dict, theta_laibson, cache: Path, arm: str):
+    """The fit's last simulated point (u), its stencil's and its own scorings,
+    found by theta and checked against the fit's Jacobian and statistic."""
+    last, pts = stencil_points(arm_res, theta_laibson)
+    index = sim_index(cache)
+    tags = {"last": find_sim(index, last, cache, arm)}
+    tags |= {k: find_sim(index, t, cache, arm) for k, t in pts.items()}
+    post = {k: dict(np.load(cache / f"post_{arm}_{t}.npz")) for k, t in tags.items()}
+    card = post["last"]["card"]
+    if any(not np.array_equal(p["card"], card) for p in post.values()):
+        raise SystemExit("simulated households are not aligned across points")
+    fd = {s: [post[f"{s}{k}"] for k in range(4)] for s in ("plus", "minus")}
+    J = lc.jacobian(np.array([lc.stat(p["mean"], card, lc.CARD_SHARE) for p in fd["plus"]]),
+                    np.array([lc.stat(p["mean"], card, lc.CARD_SHARE) for p in fd["minus"]]),
+                    lc.STEP)
+    if not np.allclose(J, arm_res["jacobian"], rtol=1e-6, atol=1e-9):
+        raise SystemExit(f"{arm}: the stencil found does not give the fit's Jacobian")
+    if not np.allclose(lc.stat(post["last"]["mean"], card, lc.CARD_SHARE), last_stat(arm_res),
+                       rtol=1e-6, atol=1e-9):
+        raise SystemExit(f"{arm}: the last point's statistic is not the fit's")
+    return lc.to_u(last), fd, post["last"], card
+
+
+def matched(est, th_l, ours: dict, lai) -> dict:
+    """Each of our parts (``ours``: part -> se) against its match in theirs
+    (:data:`MATCHED`): se ratio and z against their estimate."""
     gap = np.asarray(est, float)[:3] - np.asarray(th_l, float)[:3]
     out = {}
     for part, theirs in MATCHED:
-        s, m = np.asarray(lai[theirs], float)[:3], ours[part]
+        s, m = np.asarray(lai[theirs], float)[:3], np.asarray(ours[part], float)[:3]
         out[part] = {"theirs": theirs, "our_se": m.tolist(), "their_se": s.tolist(),
                      "their_se_over_ours": (s / m).tolist(),
                      "z": (gap / np.hypot(m, s)).tolist(),
@@ -219,15 +275,16 @@ def matched(est, th_l, se_boot, se_tot, lai) -> dict:
 
 def runs_range(thetas: dict, ses: dict, th_l, their_se) -> dict:
     """The spread between training runs shown as a range: each run's estimate
-    and household se against their sampling-only se, and the range over runs."""
+    and bootstrap se against ``their_se`` (their sampling + simulation se, the
+    bootstrap's match), and the range over runs."""
     s, th_l = np.asarray(their_se, float)[:3], np.asarray(th_l, float)[:3]
     per = {}
     for a in thetas:
         t, b = np.asarray(thetas[a], float)[:3], np.asarray(ses[a], float)[:3]
-        per[a] = {"theta": t.tolist(), "se_households": b.tolist(),
+        per[a] = {"theta": t.tolist(), "se_bootstrap": b.tolist(),
                   "their_se_over_ours": (s / b).tolist(),
                   "z": ((t - th_l) / np.hypot(b, s)).tolist()}
-    keys = ("theta", "se_households", "their_se_over_ours", "z")
+    keys = ("theta", "se_bootstrap", "their_se_over_ours", "z")
     return {"per_run": per,
             "range": {k: [np.min([per[a][k] for a in per], 0).tolist(),
                           np.max([per[a][k] for a in per], 0).tolist()] for k in keys}}
@@ -431,11 +488,26 @@ def measures(args) -> None:
                    "z_total": ((est[:3] - th_l[:3]) / np.hypot(se_tot[:3], s)).tolist()}
     res["against_laibson"] = cmp
     res["claim_3_holds"] = bool((se_tot[:3] < lai["sampling only"][:3]).all())
-    # beside the rule (the user, 2026-12-12; RESULTS 74.8): the parts matched,
-    # and the spread between training runs as a range
-    res["matched"] = matched(est, th_l, se_boot, se_tot, lai)
+    # beside the rule (the user, 2026-12-12; RESULTS 74.8): the bootstrap split
+    # into PSID couples and simulated households, the parts matched with
+    # theirs, and the spread between training runs as a range
+    if any(arms[REFERENCE]["boot_share_beyond_box"]):
+        raise SystemExit(f"{REFERENCE}'s bootstrap reaches the box: the split would need clipping")
+    u, fd, post_last, card = reference_stencil(arms[REFERENCE], th_l, args.cache, REFERENCE)
+    pm = hr.psid(str(ens[REFERENCE][1]))["mean"]
+    if not np.allclose(pm.mean(0), arms[REFERENCE]["psid_mean_of_means"]):
+        raise SystemExit(f"{ens[REFERENCE][1]} is not the fit's PSID couples")
+    split = boot_split(u, fd, post_last, pm, card, np.random.default_rng(SPLIT_SEED))
+    gap = np.abs(np.array(split["both"][:3]) / se_boot[:3] - 1)
+    if (gap > SPLIT_TOL).any():
+        raise SystemExit(f"the split's rerun misses the fit's se by {gap.round(3).tolist()}")
+    res["boot_split"] = split | {"n_psid": len(pm), "n_simulated": len(card),
+                                 "rerun_gap_over_fit_se": gap.tolist()}
+    res["matched"] = matched(est, th_l, {"psid": split["psid_only"],
+                                         "psid + simulation": se_boot,
+                                         "psid + simulation + training": se_tot}, lai)
     res["runs"] = runs_range(res["representative_theta"], res["representative_se"], th_l,
-                             lai["sampling only"])
+                             lai["simulation"])
     res["couples"] = couples_agreement({a: p for a, (_r, p) in ens.items()})
     out = args.root / "network_spread.json"
     out.write_text(json.dumps(res, indent=2))
@@ -474,6 +546,10 @@ def report(r: dict) -> None:
               f"z {f(c['z_boot'], 2)} -> {f(c['z_total'], 2)}")
     print(f"claim 3 (se_total below their sampling-only se for beta, delta, rho): "
           f"{r['claim_3_holds']}")
+    sp = r["boot_split"]
+    print(f"bootstrap split ({sp['n_psid']} PSID couples, {sp['n_simulated']} simulated): "
+          f"both {f(sp['both'], 3)}; PSID only {f(sp['psid_only'], 3)}; simulated only "
+          f"{f(sp['simulated_only'], 3)}; rerun gap {f(sp['rerun_gap_over_fit_se'], 2)}")
     for part, c in r["matched"].items():
         print(f"matched: ours ({part}) against their {c['theirs']}: their se / ours "
               f"{f(c['their_se_over_ours'], 3)}; z {f(c['z'], 2)}; ours smaller "
@@ -543,7 +619,8 @@ def figures(args) -> None:
     bars = [("Laibson et al., reported", se["reported"][:3], "0.3"),
             ("Laibson et al., sampling + simulation", se["simulation"][:3], "0.5"),
             ("Laibson et al., sampling only", se["sampling only"][:3], "0.7"),
-            ("ours: bootstrap (households)", r["se_boot"][:3], COLOR[REFERENCE]),
+            ("ours: PSID couples only", r["boot_split"]["psid_only"][:3], "#e8cf66"),
+            ("ours: bootstrap (PSID couples + simulated)", r["se_boot"][:3], COLOR[REFERENCE]),
             ("ours: se_total (households + networks)", r["se_total"][:3], "#7a5c00"),
             ("networks: sd_A (three ensembles)", r["sd_A"][:3], "#1f5fa8"),
             ("networks: sd_B (members / √5)", r["sd_B"][:3], "#c0392b")]
@@ -562,9 +639,9 @@ def figures(args) -> None:
         return ", ".join(f"{hr.LABEL[n]} {x:.2f}" for n, x in
                          zip(hr.NAMES[:3], r["matched"][part]["their_se_over_ours"], strict=True))
 
-    a.set_title("matched (74.8): their sampling-only se ÷ ours from households: "
-                f"{ratios('households')}\ntheir sampling + simulation se ÷ ours with training "
-                f"runs: {ratios('households + training')}", fontsize=9)
+    a.set_title("their sampling + simulation se ÷ ours (74.8): with training runs "
+                f"{ratios('psid + simulation + training')}\nwithout (our bootstrap) "
+                f"{ratios('psid + simulation')}", fontsize=9)
     fig.suptitle("RESULTS 74: PSID couples' representative θ under three runs of the reference "
                  "recipe (seven biennial waves),\nwith the spread between training runs added to "
                  "the bootstrap se, against Laibson et al.", fontsize=11)

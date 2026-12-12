@@ -206,6 +206,7 @@ def laibson(args) -> None:
     if not np.allclose(sp["estimate"][:3], th_o) or not np.allclose(sp["se_boot"][:3], se_o):
         raise SystemExit(f"{args.spread} is not {REFERENCE}'s estimate in {args.laibson}")
     se_t, sd_net = np.array(sp["se_total"][:3]), np.array(sp["sd_net"][:3])
+    se_p = np.array(sp["boot_split"]["psid_only"][:3])     # PSID couples alone (RESULTS 74.8)
     # the network part's correlation from the members (RESULTS 74's figure 185)
     corr = np.array(sp["member_corr_pooled"])[:3, :3] if sp["member_check_ok"] else np.eye(3)
     cov_t = np.cov(boot.T) + np.outer(sd_net, sd_net) * corr
@@ -251,43 +252,48 @@ def laibson(args) -> None:
 
     span = [f"{half_up(lo, n - (j == 1))}–{half_up(hi, n - (j == 1))}" for j, (lo, hi, n)
             in enumerate(zip(runs.min(0), runs.max(0), nd, strict=True))]
-    # each of our parts beside its match in theirs (RESULTS 74.8)
+    # each of our parts beside its match in theirs (RESULTS 74.8): PSID couples
+    # ~ their sampling only; + our simulated households (the bootstrap) ~ + their
+    # simulation; + training runs, which their method does not have
     rows = [("Ours: 409 PSID couples", vals(th_o), OURS, 10),
-            ("   se, households", vals(se_o, True), OURS, 10),
+            ("   se, PSID couples only", vals(se_p, True), OURS, 10),
+            ("   se, + simulation (bootstrap)", vals(se_o, True), OURS, 10),
             ("   se, + training runs", vals(se_t, True), TOTAL, 10),
             ("   three training runs", span, TOTAL, 9),
             ("Laibson et al.: 5,710 SCF hh.", vals(th_l), LAI, 10),
-            ("   reported se", vals(se_rep, True), LAI, 10),
             ("   sampling-only se", vals(se_smp, True), LAI, 10),
-            ("   sampling + simulation se", vals(se_sim, True), LAI, 10)]
-    cols, y0, dy = (0.795, 0.875, 0.955), 0.62, 0.029
+            ("   se, + simulation", vals(se_sim, True), LAI, 10),
+            ("   reported se (+ first stage)", vals(se_rep, True), LAI, 10)]
+    cols, y0, dy = (0.795, 0.875, 0.955), 0.655, 0.029
     for x, p in zip(cols, NAMES, strict=True):
         fig.text(x, y0, SYM[p], ha="center", fontsize=11, weight="bold")
     for k, (label, vals, color, fs) in enumerate(rows, start=1):
         fig.text(0.51, y0 - k * dy, label, fontsize=10, color=color)
         for x, v in zip(cols, vals, strict=True):
             fig.text(x, y0 - k * dy, v, ha="center", fontsize=fs, color=color)
-    ratio, ratio_t = se_smp / se_o, se_sim / se_t
-    ratio_sim, cross = se_sim / se_smp - 1, se_smp / se_t    # footnote: beside the matching
+    ratio_t = se_sim / se_t                                  # all against all
+    ratio = np.concatenate([se_smp / se_p, se_sim / se_o])   # part for part
+    ratio_sim, cross = se_sim / se_smp - 1, se_smp / se_t    # footnote
     fig.text(0.07, 0.955, "The population estimate: PSID couples against Laibson et al.",
              fontsize=15, weight="bold")
-    fig.text(0.07, 0.925, "Matched part for part, our standard errors are smaller than theirs: "
-             f"{ratio.min():.1f}–{ratio.max():.1f} times from households alone (their "
-             f"sampling-only se),\n{ratio_t.min():.1f}–{ratio_t.max():.1f} times counting our "
-             "training runs (their se with simulation error); 409 couples against 5,710 SCF "
+    fig.text(0.07, 0.925, "Counting all the chance in both estimates (the first stage fixed on "
+             f"both sides), our standard errors are {ratio_t.min():.1f}–{ratio_t.max():.1f} times "
+             f"smaller than theirs\n({ratio.min():.1f}–{ratio.max():.1f} part for part before our "
+             "training runs, which their method does not have); 409 couples against 5,710 SCF "
              "households", fontsize=11, va="top")
     fig.text(0.07, 0.015,
              "Ours: the single θ whose simulated households the network reads as it reads PSID "
              "couples (7 biennial waves, 2011–2023); 68/95% regions from 1,000 bootstrap\n"
-             f"resamples of couples. Network: {REFERENCE}, reference noise model (RESULTS 69.8, "
-             "70.5). Laibson et al.: method of simulated moments; normal regions from their\n"
-             "reported covariance (solid) and its sampling-only part (dotted); with simulation "
-             f"error added (not drawn) theirs are {100 * ratio_sim.min():.0f}–"
-             f"{100 * ratio_sim.max():.0f}% wider. Our errors hold the first stage fixed,\n"
-             "so theirs are matched without it. Dash-dot (68%) and dotted (95%): ours with the "
-             "spread between training runs added; open circles: two more runs of the recipe\n"
-             "(RESULTS 74). Against their sampling-only se, ours with training runs is "
-             f"{cross.min():.1f}–{cross.max():.1f} times smaller (RESULTS 74.8).",
+             f"resamples of couples and of our {sp['boot_split']['n_simulated']:,} simulated "
+             f"households. Network: {REFERENCE}, reference noise model (RESULTS 69.8, 70.5). "
+             "Laibson et al.: method of simulated moments;\nnormal regions from their reported "
+             "covariance (solid) and its sampling-only part (dotted); their simulation error "
+             f"(not drawn) adds {100 * ratio_sim.min():.0f}–{100 * ratio_sim.max():.0f}%. Our "
+             "errors hold the first stage fixed, so\ntheirs are compared without it. Dash-dot "
+             "(68%) and dotted (95%): ours with the spread between training runs added; open "
+             "circles: two more runs of the recipe (RESULTS 74).\nAgainst their sampling-only se, "
+             f"ours with training runs is {cross.min():.1f}–{cross.max():.1f} times smaller "
+             "(the rule set before RESULTS 74; 74.8).",
              fontsize=8.5, color="0.3", va="bottom")
     out = args.fig_dir / "179_advisor_laibson_comparison.png"
     fig.savefig(out, dpi=200)

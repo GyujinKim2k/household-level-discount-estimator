@@ -78,15 +78,19 @@ def test_the_rule_for_the_network_sd_and_the_total_se():
 def test_the_parts_are_matched_with_theirs_and_the_runs_give_a_range():
     lai = {"sampling only": [0.05, 0.002, 0.2], "simulation": [0.054, 0.0022, 0.22],
            "reported": [0.11, 0.005, 0.43]}
-    m = ns.matched([0.43, 0.9926, 1.75, 1.05], [0.53, 0.989, 1.94],
-                   [0.027, 0.0009, 0.093, 0.0015], [0.035, 0.0012, 0.144, 0.0017], lai)
+    ours = {"psid": [0.025, 0.00085, 0.088], "psid + simulation": [0.027, 0.0009, 0.093, 0.0015],
+            "psid + simulation + training": [0.035, 0.0012, 0.144, 0.0017]}
+    m = ns.matched([0.43, 0.9926, 1.75, 1.05], [0.53, 0.989, 1.94], ours, lai)
     assert [(p, c["theirs"]) for p, c in m.items()] == list(ns.MATCHED)
-    assert np.allclose(m["households"]["their_se_over_ours"], [0.05 / 0.027, 0.002 / 0.0009,
-                                                               0.2 / 0.093])
-    assert np.allclose(m["households + training"]["their_se_over_ours"],
+    # their simulation part matches our simulated households; training has no match
+    assert dict(ns.MATCHED) == {"psid": "sampling only", "psid + simulation": "simulation",
+                                "psid + simulation + training": "simulation"}
+    assert np.allclose(m["psid"]["their_se_over_ours"], [0.05 / 0.025, 0.002 / 0.00085,
+                                                         0.2 / 0.088])
+    assert np.allclose(m["psid + simulation + training"]["their_se_over_ours"],
                        [0.054 / 0.035, 0.0022 / 0.0012, 0.22 / 0.144])
-    assert np.isclose(m["households + training"]["z"][0], -0.1 / np.hypot(0.035, 0.054))
-    assert m["households"]["ours_smaller"] and m["households + training"]["ours_smaller"]
+    assert np.isclose(m["psid + simulation + training"]["z"][0], -0.1 / np.hypot(0.035, 0.054))
+    assert all(c["ours_smaller"] for c in m.values())
     r = ns.runs_range({"a": [0.43, 0.99, 1.7, 1.04], "b": [0.40, 0.995, 1.9, 1.05]},
                       {"a": [0.03, 0.001, 0.1, 0.002], "b": [0.02, 0.001, 0.12, 0.002]},
                       [0.53, 0.989, 1.94], lai["sampling only"])
@@ -94,6 +98,27 @@ def test_the_parts_are_matched_with_theirs_and_the_runs_give_a_range():
     assert np.allclose(r["range"]["their_se_over_ours"], [[0.05 / 0.03, 2.0, 0.2 / 0.12],
                                                           [0.05 / 0.02, 2.0, 2.0]])
     assert np.isclose(r["per_run"]["b"]["z"][0], -0.13 / np.hypot(0.02, 0.05))
+
+
+def test_the_bootstrap_split_isolates_each_part():
+    rng = np.random.default_rng(1)
+    card = np.repeat([0, 1], 50)
+    u = lc.to_u(np.array([0.43, 0.9925, 1.75, 1.0456]))
+    J = np.diag([1.0, 2.0, 0.5, 3.0])
+
+    def post(shift, spread):
+        return {"mean": u @ J.T + shift + spread * rng.standard_normal((100, 4))}
+
+    for sim_spread, psid_spread in ((0.0, 0.05), (0.05, 0.0)):
+        fd = {"plus": [post(lc.STEP[k] * J[:, k], sim_spread) for k in range(4)],
+              "minus": [post(-lc.STEP[k] * J[:, k], sim_spread) for k in range(4)]}
+        last = post(0.0, sim_spread)
+        pm = u @ J.T + psid_spread * rng.standard_normal((80, 4))
+        s = ns.boot_split(u, fd, last, pm, card, np.random.default_rng(0), n_boot=50)
+        zero, other = (("simulated_only", "psid_only") if sim_spread == 0
+                       else ("psid_only", "simulated_only"))
+        assert np.allclose(s[zero], 0, atol=1e-12)       # nothing varies in that part
+        assert np.all(np.array(s[other]) > 0) and np.allclose(s["both"], s[other], rtol=0.5)
 
 
 def test_the_members_check():
